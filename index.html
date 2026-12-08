@@ -12,7 +12,8 @@
     --bg: #f6f6f4; --surface-1: #ffffff; --surface-2: #f0f0ee; --border: #e2e2de;
     --text-primary: #191919; --text-secondary: #666666; --grid: #ececea;
     --series-kissa: #257de0; --series-futbol: #f47230; --series-tekno: #00b894;
-    --good: #0aac23; --warning: #b77a00; --accent: #191919;
+    --good: #0a8a1f; --warning: #9a6700; --critical: #dc3c3d; --accent: #191919;
+    --warn-bg: #fff6e0; --crit-bg: #fdecec;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -20,43 +21,63 @@
       --bg: #111111; --surface-1: #191919; --surface-2: #232323; --border: #2e2e2e;
       --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #2a2a2a;
       --series-kissa: #338ced; --series-futbol: #e76624; --series-tekno: #00a888;
-      --good: #0aac23; --warning: #fbb315; --accent: #efefef;
+      --good: #0aac23; --warning: #fbb315; --critical: #eb6263; --accent: #efefef;
+      --warn-bg: #2b2412; --crit-bg: #2e1717;
     }
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text-primary); }
   main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
-  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   h1 { font-size: 24px; margin: 0; letter-spacing: -0.01em; }
-  h2 { font-size: 18px; margin: 0 0 12px; }
+  h2 { font-size: 18px; margin: 0 0 4px; }
+  h3 { font-size: 15px; margin: 18px 0 6px; display: flex; align-items: center; gap: 8px; }
+  h3 .n { font-size: 12px; font-weight: 600; background: var(--surface-2); border-radius: 999px; padding: 1px 8px; color: var(--text-secondary); }
   .muted { color: var(--text-secondary); font-size: 13px; }
-  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 5; }
+  .mode { font-size: 12px; border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; background: var(--surface-1); }
+  .mode.yerel { border-color: var(--good); color: var(--good); }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 5; }
   .chip { border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
   .chip[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
   .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
   .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .alert { border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; font-size: 14px; border: 1px solid var(--border); }
+  .alert.warn { background: var(--warn-bg); } .alert.crit { background: var(--crit-bg); }
+  .alert code { background: var(--surface-1); padding: 1px 6px; border-radius: 4px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
   .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
   .tile .label { font-size: 13px; color: var(--text-secondary); }
   .tile .value { font-size: 30px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
   .tile .sub { font-size: 12px; color: var(--text-secondary); }
-  /* yorum görevleri */
-  .task { display: grid; grid-template-columns: 96px 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--border); }
-  .task:first-of-type { border-top: 0; }
+  /* iş kartları */
+  .task { display: grid; grid-template-columns: 96px 1fr; gap: 14px; padding: 12px 0; border-top: 1px solid var(--border); }
+  .grp > .task:first-of-type { border-top: 0; }
   .task img { width: 96px; height: 54px; object-fit: cover; border-radius: 6px; background: var(--surface-2); }
   .task .title { font-weight: 600; color: var(--text-primary); text-decoration: none; }
   .task .title:hover { text-decoration: underline; }
   .task .meta { font-size: 12px; color: var(--text-secondary); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 2px 0 8px; }
   .task pre { white-space: pre-wrap; font: inherit; font-size: 14px; background: var(--surface-2); border-radius: 8px; padding: 10px 12px; margin: 0 0 8px; }
-  .task .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .task .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .cmt { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; margin: 0 0 8px; }
+  .cmt .who { font-size: 12px; color: var(--text-secondary); }
+  .cmt .ai { font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
+  .cmt pre.oneri { white-space: pre-wrap; font: inherit; font-size: 14px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin: 4px 0 0; }
+  .cmt textarea { width: 100%; margin-top: 8px; font: inherit; font-size: 14px; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; background: var(--surface-1); color: var(--text-primary); resize: vertical; min-height: 36px; }
   .btn { font: inherit; font-size: 13px; border-radius: 8px; padding: 6px 12px; cursor: pointer; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
   .btn.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-  .task.done { opacity: .55; }
-  .task.done pre { display: none; }
+  .btn:disabled { opacity: .5; cursor: progress; }
   .badge { font-size: 12px; display: inline-flex; align-items: center; gap: 4px; }
-  .badge.ok { color: var(--good); } .badge.wait { color: var(--warning); }
+  .badge.ok { color: var(--good); } .badge.wait { color: var(--warning); } .badge.crit { color: var(--critical); }
   details > summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
-  .empty { color: var(--text-secondary); padding: 8px 0; }
+  .empty { color: var(--text-secondary); padding: 6px 0; font-size: 14px; }
+  .vote { display: grid; grid-template-columns: 1fr 140px 40px; gap: 8px; align-items: center; font-size: 13px; margin: 2px 0; }
+  .vote .bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+  .vote .bar i { display: block; height: 100%; background: var(--text-secondary); border-radius: 4px; }
+  .vote.lead .bar i { background: var(--accent); } .vote.lead { font-weight: 600; }
+  /* takvim */
+  .cal-row { display: grid; grid-template-columns: 110px 1fr auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); font-size: 14px; }
+  .cal-row:first-child { border-top: 0; }
+  .cal-day { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 2px; }
   /* grafik */
   .chart-wrap { position: relative; }
   svg.chart { width: 100%; height: 260px; display: block; overflow: visible; }
@@ -81,30 +102,38 @@
   td.t { white-space: normal; min-width: 260px; }
   td a { color: var(--text-primary); }
   th[aria-sort="descending"]::after { content: " ↓"; } th[aria-sort="ascending"]::after { content: " ↑"; }
-  /* özet */
   .md h1 { font-size: 20px; margin: 0 0 8px; } .md h2 { font-size: 16px; margin: 20px 0 8px; }
   .md table { margin: 8px 0; } .md td, .md th { white-space: normal; cursor: default; position: static; }
   .md li { margin: 3px 0; }
   .md code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
-  @media (max-width: 600px) { .task { grid-template-columns: 1fr; } .task img { display: none; } }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px; display: none; z-index: 10; max-width: 90vw; }
+  @media (max-width: 600px) { .task { grid-template-columns: 1fr; } .task img { display: none; } .cal-row { grid-template-columns: 70px 1fr; } .cal-row > :last-child { grid-column: 1 / -1; } }
 </style>
 </head>
 <body>
 <main>
   <header>
     <h1>Kanal Paneli</h1>
-    <span class="muted" id="guncel"></span>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="mode" id="mode">Salt okunur</span>
+      <span class="muted" id="guncel"></span>
+      <button class="btn" id="yenileBtn" hidden>Şimdi yenile</button>
+    </div>
   </header>
   <div class="filters" id="filters" role="toolbar" aria-label="Kanal filtresi"></div>
-
+  <div id="uyarilar"></div>
   <section class="tiles" id="tiles"></section>
 
   <section class="card">
-    <h2>Yazılacak sabit yorumlar</h2>
-    <p class="muted" style="margin-top:-6px">Yorumu kopyala, videonun altına yaz ve sabitle. Kanal hesabından yazılan yorum bir sonraki güncellemede otomatik olarak "yazıldı" olur; beklemek istemezsen "Yazdım" de.</p>
-    <div id="todo"></div>
-    <details id="planliBox"><summary>Planlı videolar (yayına girince yazılacak) <span class="muted" id="planliSay"></span></summary><div id="planli"></div></details>
-    <details id="doneBox"><summary>Yazılanlar <span class="muted" id="doneSay"></span></summary><div id="done"></div></details>
+    <h2>YouTube'da yapılacaklar</h2>
+    <p class="muted" id="isAciklama" style="margin:0"></p>
+    <div id="isler"></div>
+  </section>
+
+  <section class="card">
+    <h2>Yayın takvimi</h2>
+    <p class="muted" style="margin:0">Gizli ve planlı videolar ile yüklenmeyi bekleyenler. Yükleme saatte bir otomatik yapılır.</p>
+    <div id="takvim"></div>
   </section>
 
   <section class="card">
@@ -119,12 +148,13 @@
 
   <section class="card">
     <h2>Videolar</h2>
-    <p class="muted" style="margin-top:-6px">Görüntülenme ve beğeni toplamdır; seçen %, izlenme % ve abone son 28 günün verisidir (YouTube Analytics yaklaşık 2 gün geriden gelir).</p>
+    <p class="muted" style="margin-top:0">Görüntülenme ve beğeni toplamdır; seçen %, izlenme % ve abone son 28 günün verisidir (YouTube Analytics yaklaşık 2 gün geriden gelir).</p>
     <div class="table-scroll"><table id="tablo"></table></div>
   </section>
 
   <section class="card md" id="ozet"></section>
 </main>
+<div class="toast" id="toast"></div>
 
 <script>
 const KANAL = {
@@ -134,20 +164,51 @@ const KANAL = {
 };
 const nf = new Intl.NumberFormat('tr-TR');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const tarihStr = (iso) => new Date(iso).toLocaleString('tr-TR', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul'});
-const elle = () => JSON.parse(localStorage.getItem('yazdim') || '{}');
-const elleKaydet = (o) => localStorage.setItem('yazdim', JSON.stringify(o));
+const TZ = {timeZone: 'Europe/Istanbul'};
+const tarihStr = (iso) => new Date(iso).toLocaleString('tr-TR', {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', ...TZ});
+const saatStr = (iso) => new Date(iso).toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit', ...TZ});
+const gunStr = (iso) => new Date(iso).toLocaleDateString('tr-TR', {weekday: 'long', day: 'numeric', month: 'long', ...TZ});
+const gunAnahtar = (iso) => new Date(iso).toLocaleDateString('sv-SE', TZ);
+const kalan = (iso) => { const d = new Date(iso) - Date.now(); if (d <= 0) return 'şimdi'; const s = Math.floor(d / 3600e3), m = Math.round(d % 3600e3 / 60e3); return s ? `${s} sa ${m} dk sonra` : `${m} dk sonra`; };
+const studio = (id, sayfa = '') => `https://studio.youtube.com/video/${id}/${sayfa}`;
+const yt = (id) => `https://youtube.com/shorts/${id}`;
+// Salt okunur modda yapılan işaretler bu tarayıcıda tutulur
+const isaret = () => JSON.parse(localStorage.getItem('panel-isaret') || '{}');
+const isaretle = (k, v = true) => { const o = isaret(); if (v) o[k] = Date.now(); else delete o[k]; localStorage.setItem('panel-isaret', JSON.stringify(o)); };
 
-let D, secili = 'hepsi', sirala = {k: 'yayin', yon: -1};
+let D, YEREL = false, secili = 'hepsi', sirala = {k: 'yayin', yon: -1};
 
-fetch('data.json?' + Date.now()).then((r) => r.json()).then((d) => { D = d; ciz(); });
+const yukle = () => fetch('data.json?' + Date.now()).then((r) => r.json()).then((d) => { D = d; ciz(); });
+fetch('/api/durum').then((r) => r.ok ? r.json() : null).then((j) => { YEREL = !!j?.yerel; }).catch(() => {}).finally(yukle);
+
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.z); toast.z = setTimeout(() => t.style.display = 'none', 3500); }
+async function islem(ad, govde, btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const r = await fetch('/api/' + ad, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(govde)});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.hata || ('HTTP ' + r.status));
+    await yukle();
+    return j;
+  } catch (e) {
+    toast('Olmadı: ' + e.message); if (btn) btn.disabled = false;
+    if (ad === 'yayinla') yukle(); // açılamama sebebi kaydedildi; kartta göster
+    throw e;
+  }
+}
 
 function ciz() {
   document.getElementById('guncel').textContent = 'Güncelleme: ' + tarihStr(D.guncelleme);
-  filtreler(); kutular(); yorumlar(); grafik(); tablo(); ozet();
+  const mode = document.getElementById('mode');
+  mode.textContent = YEREL ? '● Yerel panel: düğmeler YouTube\'da işlem yapar' : 'Salt okunur (işlem için bilgisayarda: npm run panel)';
+  mode.className = 'mode' + (YEREL ? ' yerel' : '');
+  const yb = document.getElementById('yenileBtn'); yb.hidden = !YEREL;
+  yb.onclick = () => islem('yenile', {}, yb).then(() => { yb.disabled = false; toast('Veri yenilendi'); }, () => {});
+  filtreler(); uyarilar(); kutular(); isler(); takvim(); grafik(); tablo(); ozet();
 }
 const kanallar = () => D.kanallar.filter((k) => secili === 'hepsi' || k.kanal === secili);
 const videolar = () => D.videolar.filter((v) => secili === 'hepsi' || v.kanal === secili);
+const kuyruk = () => (D.kuyruk || []).filter((v) => secili === 'hepsi' || v.kanal === secili);
 
 function filtreler() {
   const el = document.getElementById('filters');
@@ -156,69 +217,152 @@ function filtreler() {
   el.querySelectorAll('button').forEach((b) => b.onclick = () => { secili = b.dataset.k; ciz(); });
 }
 
-function durumu(v) {
-  if (v.yorum === 'yazildi' || elle()[v.id]) return 'yazildi';
-  return v.yorum;
+function uyarilar() {
+  const u = [];
+  for (const k of kanallar()) {
+    const ad = KANAL[k.kanal].ad;
+    if (k.hata === 'giris') u.push(['crit', `<b>${ad}: YouTube izni düştü.</b> Yükleme ve güncelleme durdu. Bilgisayarda çalıştır: <code>npm run youtube -- giris ${k.kanal}</code>`]);
+    else if (k.hata === 'bagli-degil') u.push(['warn', `<b>${ad}</b> bağlı değil: <code>npm run youtube -- giris ${k.kanal}</code>`]);
+    else if (k.izinTarihi) {
+      const gun = 7 - (Date.now() - new Date(k.izinTarihi)) / 864e5;
+      if (gun < 2) u.push(['warn', `<b>${ad}</b>: YouTube izni ${gun > 0 ? `yaklaşık ${Math.max(1, Math.round(gun * 24))} saat içinde` : 'her an'} düşebilir (uygulama Testing modunda). Düşünce: <code>npm run youtube -- giris ${k.kanal}</code>`]);
+    }
+  }
+  for (const q of kuyruk().filter((q) => q.gecikti)) u.push(['crit', `<b>${KANAL[q.kanal].ad}</b>: "${esc(q.baslik)}" yayın saati (${q.saat}) geçti ama yüklenmedi. <code>logs/site.log</code> dosyasına bak.`]);
+  document.getElementById('uyarilar').innerHTML = u.map(([c, m]) => `<div class="alert ${c}">${m}</div>`).join('');
+}
+
+// ---- yapılacaklar listesi
+function isListesi() {
+  const vs = videolar(), is = isaret();
+  return {
+    yorum: vs.filter((v) => v.sabitYorum && v.durum === 'public' && v.yorum !== 'yazildi' && !is['yorum:' + v.id]),
+    sabitle: vs.filter((v) => v.sabitlenecek && !is['sabit:' + v.id]),
+    cevap: vs.flatMap((v) => (v.izleyici || []).filter((c) => !is['cevap:' + c.id]).map((c) => ({v, c}))),
+    ac: vs.filter((v) => v.durum !== 'public' && (!v.planli || new Date(v.yayin) < Date.now() - 15 * 60e3) && !is['ac:' + v.id]),
+    kapak: vs.filter((v) => v.kapakEksik && !is['kapak:' + v.id]),
+    oy: vs.filter((v) => v.secenekler && v.oylar && v.oylar[0] + v.oylar[1] > 0 && !is['oy:' + v.id]),
+  };
 }
 
 function kutular() {
-  const ks = kanallar(), vs = videolar();
-  const abone = ks.reduce((a, k) => a + k.abone, 0);
-  const gun = ks.flatMap((k) => k.gunluk);
+  const ks = kanallar(), L = isListesi();
+  const abone = ks.reduce((a, k) => a + (k.abone || 0), 0);
+  const gun = ks.flatMap((k) => k.gunluk || []);
   const izl = gun.reduce((a, g) => a + (g.views || 0), 0);
   const eng = gun.reduce((a, g) => a + (g.engagedViews || 0), 0);
   const net = gun.reduce((a, g) => a + (g.subscribersGained || 0) - (g.subscribersLost || 0), 0);
-  const bekleyen = vs.filter((v) => v.sabitYorum && durumu(v) === 'yazilacak').length;
+  const toplam = L.yorum.length + L.sabitle.length + L.cevap.length + L.ac.length + L.kapak.length;
+  const planli = videolar().filter((v) => v.durum !== 'public' && v.planli).length + kuyruk().length;
   const tiles = [
+    ['Yapılacak iş', nf.format(toplam), toplam ? 'aşağıdaki listede' : 'hepsi tamam ✓'],
+    ['Planlı / sırada', nf.format(planli), 'yayın takviminde'],
     ['Abone', nf.format(abone), `son 28 günde ${net >= 0 ? '+' : ''}${nf.format(net)} net`],
-    ['Görüntülenme (28 gün)', nf.format(izl), `${ks.length} kanal`],
-    ['Görüntülemeyi seçen', izl ? `%${Math.round(100 * eng / izl)}` : '–', 'ilk saniyeleri geçenler'],
-    ['Yazılacak yorum', nf.format(bekleyen), bekleyen ? 'aşağıdaki listede' : 'hepsi tamam'],
+    ['Görüntülenme (28 gün)', nf.format(izl), izl ? `%${Math.round(100 * eng / izl)} ilk saniyeleri geçti` : ''],
   ];
   document.getElementById('tiles').innerHTML = tiles.map(([l, v, s]) => `<div class="tile"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${s}</div></div>`).join('');
 }
 
-function gorev(v, tip) {
-  const k = KANAL[v.kanal];
-  const durum = tip === 'yazildi' ? '<span class="badge ok">✓ Yazıldı</span>' : tip === 'bekliyor' ? `<span class="badge wait">◷ Yayın: ${tarihStr(v.yayin)}</span>` : '';
-  return `<div class="task ${tip === 'yazildi' ? 'done' : ''}" data-id="${v.id}">
-    <img src="${esc(v.thumb)}" alt="" loading="lazy">
-    <div>
-      <a class="title" href="https://youtube.com/shorts/${v.id}" target="_blank" rel="noopener">${esc(v.baslik)}</a>
-      <div class="meta"><span><span class="dot" style="background:${k.renk}"></span> ${k.ad}</span>${tip !== 'bekliyor' ? `<span>${tarihStr(v.yayin)}</span><span>${nf.format(v.izlenme)} görüntülenme</span>` : ''}${durum}</div>
-      ${tip !== 'yazildi' ? `<pre>${esc(v.sabitYorum)}</pre>` : ''}
-      <div class="actions">
-        ${tip !== 'yazildi' ? `<button class="btn primary" data-kopya="${v.id}">Kopyala</button>` : ''}
-        <a class="btn" href="https://studio.youtube.com/video/${v.id}/comments" target="_blank" rel="noopener">Studio'da aç</a>
-        ${tip === 'yazilacak' ? `<button class="btn" data-yazdim="${v.id}">Yazdım</button>` : ''}
-        ${tip === 'yazildi' && elle()[v.id] && v.yorum !== 'yazildi' ? `<button class="btn" data-geri="${v.id}">Geri al</button>` : ''}
-      </div>
-    </div></div>`;
+const kanalEt = (v) => `<span><span class="dot" style="background:${KANAL[v.kanal].renk}"></span> ${KANAL[v.kanal].ad}</span>`;
+// Görünürlük rozeti (YouTube'daki gerçek durum)
+const gorunurluk = (v) => v.durum === 'public' ? '<span class="badge ok">● herkese açık</span>'
+  : v.durum === 'unlisted' ? '<span class="badge wait">◐ liste dışı</span>'
+  : v.planli && new Date(v.yayin) > Date.now() ? `<span class="badge wait">◷ planlı · ${kalan(v.yayin)}</span>`
+  : '<span class="badge crit">● gizli</span>';
+// Herkese açma eylemi: engel varsa sebebi yazar, yerel panelde düğme, GitHub'da Studio bağlantısı
+const acmaEylemi = (v, etiket, ana = true) => v.durum === 'public' ? '' : v.engel
+  ? `<span class="badge crit" title="API ile açılamıyor">⊘ Buradan açılamaz: ${esc(v.engel)}</span><a class="btn${ana ? ' primary' : ''}" href="${studio(v.id, 'edit')}" target="_blank" rel="noopener">Studio'da aç</a>`
+  : (YEREL ? `<button class="btn${ana ? ' primary' : ''}" data-yayinla="${v.id}">${etiket}</button>` : '') + `<a class="btn" href="${studio(v.id, 'edit')}" target="_blank" rel="noopener">Studio${YEREL ? '' : '\'da görünürlük'}</a>`;
+const kart = (v, govde, eylem, meta = '') => `<div class="task">
+  <img src="${esc(v.thumb)}" alt="" loading="lazy">
+  <div><a class="title" href="${yt(v.id)}" target="_blank" rel="noopener">${esc(v.baslik.replace(/\s*#shorts/i, ''))}</a>
+  <div class="meta">${kanalEt(v)}<span>${tarihStr(v.yayin)}</span>${v.durum === 'public' ? `<span>${nf.format(v.izlenme)} görüntülenme</span>` : ''}${meta}</div>
+  ${govde}<div class="actions">${eylem}</div></div></div>`;
+
+function isler() {
+  const L = isListesi();
+  document.getElementById('isAciklama').textContent = YEREL
+    ? 'Düğmeler işi doğrudan YouTube\'da yapar. Sabitleme API ile yapılamadığı için Studio\'da tek tık kalır.'
+    : 'Kopyala ve Studio\'da aç ile yap; "Yaptım" bu tarayıcıda işaretler. Kanal hesabından yazılan yorumlar en geç 1 saatte kendiliğinden düşer.';
+  const yapB = (k) => `<button class="btn" data-isaret="${k}">Yaptım</button>`;
+  // Uzun gruplarda ilk 5 görünür, gerisi açılır bölmede
+  const grup = (baslik, n, aciklama, ic) => {
+    if (!n) return '';
+    const kartlar = Array.isArray(ic) ? ic : [ic];
+    const gorunen = kartlar.slice(0, 5).join(''), kalan = kartlar.slice(5);
+    return `<h3>${baslik} <span class="n">${n}</span></h3>${aciklama ? `<div class="muted">${aciklama}</div>` : ''}<div class="grp">${gorunen}</div>` +
+      (kalan.length ? `<details><summary class="muted">${kalan.length} tane daha</summary><div class="grp">${kalan.join('')}</div></details>` : '');
+  };
+  let h = '';
+  h += grup('Sabit yorum yaz', L.yorum.length, 'Videonun altına yaz, sonra üç nokta > Sabitle.', L.yorum.map((v) => kart(v, `<pre>${esc(v.sabitYorum)}</pre>`,
+    (YEREL ? `<button class="btn primary" data-gonder="${v.id}">Yorumu gönder</button>` : `<button class="btn primary" data-kopya="${v.id}">Kopyala</button>`) +
+    `<a class="btn" href="${studio(v.id, 'comments')}" target="_blank" rel="noopener">Studio'da aç</a>` + (YEREL ? '' : yapB('yorum:' + v.id)))));
+  h += grup('Yorumu sabitle', L.sabitle.length, 'Yorum gönderildi; YouTube API sabitlemeye izin vermiyor. Videoyu aç, yorumun üç noktası > Sabitle.', L.sabitle.map((v) => kart(v, '',
+    `<a class="btn primary" href="${yt(v.id)}" target="_blank" rel="noopener">Videoyu aç</a>` +
+    (YEREL ? `<button class="btn" data-sabitlendi="${v.id}">Sabitledim</button>` : yapB('sabit:' + v.id)))));
+  h += grup('Gizli videoyu aç', L.ac.length, 'Gizli / liste dışı ve planı olmayan (ya da saati geçtiği halde açılmamış) videolar.' + (YEREL ? ' Açılamayanların sebebi yazılı; onları Studio\'dan aç.' : ' Herkese açık yapma düğmesi bilgisayardaki panelde.'),
+    L.ac.map((v) => kart(v, '', acmaEylemi(v, 'Herkese açık yap') + (YEREL ? '' : yapB('ac:' + v.id)), gorunurluk(v))));
+  // Yapay zeka önerisi: undefined = henüz üretilmedi, '' = cevap gerekmiyor
+  const oneriNotu = (c) => c.oneri === undefined ? '<div class="ai">✨ Öneri bir sonraki güncellemede hazır olur.</div>'
+    : c.oneri === '' ? '<div class="ai">✨ Yapay zeka bu yoruma cevap gerekmediğini düşünüyor; "Cevapsız geç" diyebilirsin.</div>'
+    : '<div class="ai">✨ Yapay zeka önerisi' + (YEREL ? ' (istersen düzelt)' : '') + '</div>';
+  h += grup('İzleyici yorumlarına cevap ver', L.cevap.length, YEREL ? 'Öneriyi kontrol et, "Cevabı gönder" de.' : 'Öneriyi kopyala, yorumu açıp cevap olarak yapıştır.', L.cevap.map(({v, c}) => kart(v,
+    `<div class="cmt"><div class="who">${esc(c.yazar)} · ${tarihStr(c.tarih)}${c.begeni ? ` · ${c.begeni} beğeni` : ''}</div>${esc(c.metin)}${oneriNotu(c)}` +
+    (YEREL ? `<textarea name="cevap" aria-label="Cevap" placeholder="Cevabın..." data-cevapmetin="${c.id}">${esc(c.oneri || '')}</textarea>`
+      : c.oneri ? `<pre class="oneri">${esc(c.oneri)}</pre>` : '') + '</div>',
+    (YEREL ? `<button class="btn primary" data-cevap="${c.id}" data-video="${v.id}">Cevabı gönder</button><button class="btn" data-oneri="${c.id}" data-video="${v.id}">✨ Yeni öneri</button><button class="btn" data-gec="${c.id}" data-video="${v.id}">Cevapsız geç</button>`
+      : (c.oneri ? `<button class="btn primary" data-kopyametin="${esc(c.oneri)}">Kopyala</button>` : '') + `<a class="btn" href="https://www.youtube.com/watch?v=${v.id}&lc=${c.id}" target="_blank" rel="noopener">Yorumu aç</a>${yapB('cevap:' + c.id)}`))));
+  h += grup('Kapak eksik', L.kapak.length, 'Otomatik kapak yüklenemedi (kanal telefonla doğrulanmamış olabilir). Studio > Ayrıntılar > Küçük resim.', L.kapak.map((v) => kart(v, '',
+    `<a class="btn primary" href="${studio(v.id, 'edit')}" target="_blank" rel="noopener">Studio'da aç</a>${yapB('kapak:' + v.id)}`)));
+  h += grup('Oylama sonuçları', L.oy.length, 'Önde olan konuyu konu listesinde ilk açık satıra taşı (ya da Claude\'a söyle).', L.oy.map((v) => {
+    const t = v.oylar[0] + v.oylar[1], lider = v.oylar[0] === v.oylar[1] ? -1 : (v.oylar[0] > v.oylar[1] ? 0 : 1);
+    const satir = v.secenekler.map((s, i) => `<div class="vote ${i === lider ? 'lead' : ''}"><span>${i + 1}️⃣ ${esc(s)}</span><span class="bar"><i style="width:${Math.round(100 * v.oylar[i] / t)}%"></i></span><span>${v.oylar[i]}</span></div>`).join('');
+    return kart(v, `<div style="margin-bottom:8px">${satir}</div>`, yapB('oy:' + v.id) + `<span class="muted">${lider < 0 ? 'Berabere' : `Önde: ${esc(v.secenekler[lider])}`}</span>`);
+  }));
+  document.getElementById('isler').innerHTML = h || '<div class="empty" style="padding-top:12px">Yapılacak iş yok. ✓</div>';
+  const $ = (s) => document.querySelectorAll('#isler ' + s);
+  $('[data-kopya]').forEach((b) => b.onclick = async () => { await navigator.clipboard.writeText(D.videolar.find((x) => x.id === b.dataset.kopya).sabitYorum); b.textContent = 'Kopyalandı ✓'; });
+  $('[data-isaret]').forEach((b) => b.onclick = () => { isaretle(b.dataset.isaret); kutular(); isler(); });
+  $('[data-gonder]').forEach((b) => b.onclick = () => islem('yorum', {id: b.dataset.gonder}, b).then(() => toast('Yorum gönderildi. Şimdi sabitle.'), () => {}));
+  $('[data-sabitlendi]').forEach((b) => b.onclick = () => islem('sabitlendi', {id: b.dataset.sabitlendi}, b).then(() => {}, () => {}));
+  $('[data-yayinla]').forEach((b) => b.onclick = () => { if (confirm('Bu video şimdi herkese açık olacak. Emin misin?')) islem('yayinla', {id: b.dataset.yayinla}, b).then(() => toast('Video herkese açık.'), () => {}); });
+  $('[data-cevap]').forEach((b) => b.onclick = () => {
+    const metin = document.querySelector(`[data-cevapmetin="${b.dataset.cevap}"]`).value;
+    if (!metin.trim()) return toast('Önce cevabı yaz.');
+    islem('cevap', {videoId: b.dataset.video, yorumId: b.dataset.cevap, metin}, b).then(() => toast('Cevap gönderildi.'), () => {});
+  });
+  $('[data-gec]').forEach((b) => b.onclick = () => islem('gec', {videoId: b.dataset.video, yorumId: b.dataset.gec}, b).then(() => {}, () => {}));
+  $('[data-kopyametin]').forEach((b) => b.onclick = async () => { await navigator.clipboard.writeText(b.dataset.kopyametin); b.textContent = 'Kopyalandı ✓'; });
+  $('[data-oneri]').forEach((b) => b.onclick = () => { b.textContent = '✨ Yazıyor…'; islem('oneri', {videoId: b.dataset.video, yorumId: b.dataset.oneri}, b).then(() => {}, () => { b.textContent = '✨ Yeni öneri'; }); });
 }
 
-function yorumlar() {
-  const vs = videolar().filter((v) => v.sabitYorum);
-  const grup = (d) => vs.filter((v) => durumu(v) === d);
-  const todo = [...grup('yazilacak'), ...grup('kapali')].sort((a, b) => b.yayin.localeCompare(a.yayin));
-  const planli = grup('bekliyor').sort((a, b) => a.yayin.localeCompare(b.yayin));
-  const done = grup('yazildi').sort((a, b) => b.yayin.localeCompare(a.yayin));
-  document.getElementById('todo').innerHTML = todo.length ? todo.map((v) => gorev(v, 'yazilacak')).join('') : '<div class="empty">Yazılacak yorum yok. ✓</div>';
-  document.getElementById('planli').innerHTML = planli.map((v) => gorev(v, 'bekliyor')).join('') || '<div class="empty">Planlı video yok.</div>';
-  document.getElementById('done').innerHTML = done.map((v) => gorev(v, 'yazildi')).join('');
-  document.getElementById('planliSay').textContent = `(${planli.length})`;
-  document.getElementById('doneSay').textContent = `(${done.length})`;
-  document.querySelectorAll('[data-kopya]').forEach((b) => b.onclick = async () => {
-    const v = D.videolar.find((x) => x.id === b.dataset.kopya);
-    await navigator.clipboard.writeText(v.sabitYorum);
-    b.textContent = 'Kopyalandı ✓'; setTimeout(() => b.textContent = 'Kopyala', 1500);
-  });
-  document.querySelectorAll('[data-yazdim]').forEach((b) => b.onclick = () => { const o = elle(); o[b.dataset.yazdim] = Date.now(); elleKaydet(o); kutular(); yorumlar(); });
-  document.querySelectorAll('[data-geri]').forEach((b) => b.onclick = () => { const o = elle(); delete o[b.dataset.geri]; elleKaydet(o); kutular(); yorumlar(); });
+// ---- yayın takvimi: planlı/gizli videolar + yükleme kuyruğu
+function takvim() {
+  const ogeler = [
+    ...videolar().filter((v) => v.durum !== 'public').map((v) => ({tip: 'video', zaman: v.yayin, v})),
+    ...kuyruk().map((q) => ({tip: 'kuyruk', zaman: new Date(`${q.tarih}T${q.saat}:00+03:00`).toISOString(), q})),
+  ].sort((a, b) => a.zaman.localeCompare(b.zaman));
+  if (!ogeler.length) { document.getElementById('takvim').innerHTML = '<div class="empty">Planlı video yok.</div>'; return; }
+  let h = '', gun = '';
+  for (const o of ogeler) {
+    const g = gunAnahtar(o.zaman);
+    if (g !== gun) { gun = g; h += `<div class="cal-day">${gunStr(o.zaman)}</div>`; }
+    if (o.tip === 'video') {
+      const v = o.v;
+      h += `<div class="cal-row"><span><b>${saatStr(v.yayin)}</b></span><span>${kanalEt(v)} — <a href="${yt(v.id)}" target="_blank" rel="noopener" style="color:inherit">${esc(v.baslik.replace(/\s*#shorts/i, ''))}</a><br>${gorunurluk(v)}</span>
+        <span class="actions" style="display:flex;gap:6px;flex-wrap:wrap">${acmaEylemi(v, 'Şimdi yayınla', false)}</span></div>`;
+    } else {
+      const q = o.q;
+      h += `<div class="cal-row"><span><b>${q.saat}</b></span><span>${kanalEt(q)} — ${esc(q.baslik.replace(/\s*#shorts/i, ''))}<br>${q.gecikti ? '<span class="badge crit">! yüklenmedi, saati geçti</span>' : '<span class="badge">⇡ yükleme bekliyor (otomatik)</span>'}</span><span class="muted">${esc(q.konu)}</span></div>`;
+    }
+  }
+  const el = document.getElementById('takvim'); el.innerHTML = h;
+  el.querySelectorAll('[data-yayinla]').forEach((b) => b.onclick = () => { if (confirm('Planı beklemeden şimdi herkese açık yapılsın mı?')) islem('yayinla', {id: b.dataset.yayinla}, b).then(() => toast('Video yayında.'), () => {}); });
 }
 
 function grafik() {
   const svg = document.getElementById('chart'), tip = document.getElementById('tip'), wrap = document.getElementById('chartWrap');
-  const ks = kanallar();
+  const ks = kanallar().filter((k) => (k.gunluk || []).length);
   const gunler = [...new Set(ks.flatMap((k) => k.gunluk.map((g) => g.day)))].sort();
   document.getElementById('legend').innerHTML = ks.length > 1 ? ks.map((k) => `<span><span class="dot" style="background:${KANAL[k.kanal].renk}"></span>${KANAL[k.kanal].ad}</span>`).join('') : '';
   document.getElementById('chartNote').textContent = gunler.length ? `${gunler[0]} – ${gunler[gunler.length - 1]}. Son gün eksik olabilir.` : '';
@@ -243,7 +387,6 @@ function grafik() {
     s += `<path class="series" style="stroke:${KANAL[k.kanal].renk}" d="M${pts.map((p) => p.join(',')).join('L')}"/>`;
     sonY.push({k, y: pts[pts.length - 1][1]});
   }
-  // doğrudan etiketler: çakışmayı önlemek için en az 16px aralık
   sonY.sort((a, b) => a.y - b.y);
   for (let i = 1; i < sonY.length; i++) if (sonY[i].y - sonY[i - 1].y < 16) sonY[i].y = sonY[i - 1].y + 16;
   for (const {k, y: yy} of sonY) s += `<text class="end-label" x="${W - m.r + 8}" y="${yy + 4}">${KANAL[k.kanal].ad}</text>`;
@@ -259,12 +402,10 @@ function grafik() {
     cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.style.display = '';
     const satir = ks.map((k) => ({k, v: k.gunluk.find((g) => g.day === gunler[i])?.views ?? 0})).sort((a, b) => b.v - a.v);
     hd.innerHTML = satir.map(({k, v}) => `<circle class="hover-dot" r="5" cx="${x(i)}" cy="${y(v)}" style="fill:${KANAL[k.kanal].renk}"/>`).join('');
-    const g = gunler[i];
-    tip.innerHTML = `<div class="muted">${new Date(g + 'T12:00:00').toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', weekday: 'short'})}</div>` +
+    tip.innerHTML = `<div class="muted">${new Date(gunler[i] + 'T12:00:00').toLocaleDateString('tr-TR', {day: 'numeric', month: 'long', weekday: 'short'})}</div>` +
       satir.map(({k, v}) => `<div class="row"><span class="dot" style="background:${KANAL[k.kanal].renk}"></span>${KANAL[k.kanal].ad}<b>${nf.format(v)}</b></div>`).join('');
     tip.style.display = 'block';
-    const left = x(i) * r.width / W;
-    tip.style.left = Math.min(left + 12, wrap.clientWidth - tip.offsetWidth) + 'px';
+    tip.style.left = Math.min(x(i) * r.width / W + 12, wrap.clientWidth - tip.offsetWidth) + 'px';
     tip.style.top = '8px';
   };
   hit.onpointerleave = () => { cross.style.display = 'none'; hd.innerHTML = ''; tip.style.display = 'none'; };
@@ -272,7 +413,7 @@ function grafik() {
 window.addEventListener('resize', () => D && grafik());
 
 const SUTUN = [
-  ['baslik', 'Video', 't'], ['kanal', 'Kanal'], ['yayin', 'Yayın'], ['izlenme', 'Görüntülenme', 'num'],
+  ['baslik', 'Video', 't'], ['kanal', 'Kanal'], ['durum', 'Görünürlük'], ['yayin', 'Yayın'], ['izlenme', 'Görüntülenme', 'num'],
   ['secenYuzde', 'Seçen %', 'num'], ['izlenmeYuzde', 'İzlenme %', 'num'], ['ortSure', 'İzlenen süre', 'num'],
   ['begeni', 'Beğeni', 'num'], ['abone', 'Abone', 'num'], ['yorum', 'Sabit yorum'],
 ];
@@ -285,10 +426,11 @@ function tablo() {
   });
   const hucre = (v, k) => {
     const x = v[k];
-    if (k === 'baslik') return `<a href="https://youtube.com/shorts/${v.id}" target="_blank" rel="noopener">${esc(x.replace(/\s*#shorts/i, ''))}</a>`;
+    if (k === 'baslik') return `<a href="${yt(v.id)}" target="_blank" rel="noopener">${esc(x.replace(/\s*#shorts/i, ''))}</a>`;
     if (k === 'kanal') return `<span class="dot" style="background:${KANAL[x].renk}"></span> ${KANAL[x].ad}`;
-    if (k === 'yayin') return v.durum === 'public' ? tarihStr(x) : `◷ ${tarihStr(x)}`;
-    if (k === 'yorum') { const d = durumu(v); return !v.sabitYorum ? '–' : d === 'yazildi' ? '<span class="badge ok">✓ yazıldı</span>' : d === 'bekliyor' ? '<span class="badge wait">◷ planlı</span>' : '<span class="badge wait">! yazılacak</span>'; }
+    if (k === 'durum') return gorunurluk(v) + (v.engel ? ' <span class="badge crit" title="' + esc(v.engel) + '">⊘ açılamaz</span>' : '');
+    if (k === 'yayin') return tarihStr(x);
+    if (k === 'yorum') return !v.sabitYorum ? '–' : (v.yorum === 'yazildi' || isaret()['yorum:' + v.id]) ? '<span class="badge ok">✓ yazıldı</span>' : v.durum !== 'public' ? '<span class="badge wait">◷ yayın bekliyor</span>' : '<span class="badge crit">! yazılacak</span>';
     if (x == null) return '–';
     if (k === 'secenYuzde' || k === 'izlenmeYuzde') return '%' + (Math.round(x * 10) / 10).toLocaleString('tr-TR');
     if (k === 'ortSure') return x + ' sn';
@@ -303,7 +445,6 @@ function tablo() {
   });
 }
 
-// küçük markdown: başlık, liste, tablo, kalın, kod
 function md(src) {
   const inl = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
   const L = src.split(/\r?\n/); let h = '', i = 0;
