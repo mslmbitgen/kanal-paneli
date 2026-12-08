@@ -178,7 +178,9 @@ const isaretle = (k, v = true) => { const o = isaret(); if (v) o[k] = Date.now()
 
 let D, YEREL = false, secili = 'hepsi', sirala = {k: 'yayin', yon: -1};
 
-const yukle = () => fetch('data.json?' + Date.now()).then((r) => r.json()).then((d) => { D = d; ciz(); });
+// Saatlik görev verinin üretildiği saatten ~1 saat sonra yeniden gönderir (GitHub yayını ~1-2 dk sürer)
+const sonrakiSaat = () => saatStr(new Date(Math.max(Date.parse(D.guncelleme) + 3600e3, Date.now()) + 2 * 60e3).toISOString());
+const yukle = () => fetch('data.json?' + Date.now(), {cache: 'no-store'}).then((r) => r.json()).then((d) => { D = d; ciz(); });
 fetch('/api/durum').then((r) => r.ok ? r.json() : null).then((j) => { YEREL = !!j?.yerel; }).catch(() => {}).finally(yukle);
 
 function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.z); toast.z = setTimeout(() => t.style.display = 'none', 3500); }
@@ -202,8 +204,11 @@ function ciz() {
   const mode = document.getElementById('mode');
   mode.textContent = YEREL ? '● Yerel panel: düğmeler YouTube\'da işlem yapar' : 'Salt okunur (işlem için bilgisayarda: npm run panel)';
   mode.className = 'mode' + (YEREL ? ' yerel' : '');
-  const yb = document.getElementById('yenileBtn'); yb.hidden = !YEREL;
-  yb.onclick = () => islem('yenile', {}, yb).then(() => { yb.disabled = false; toast('Veri yenilendi'); }, () => {});
+  // Yerel panel: YouTube'dan yeniden çeker. GitHub (salt okunur): sunucu yok; en son gönderilen veriyi yeniden yükler.
+  const yb = document.getElementById('yenileBtn'); yb.hidden = false;
+  yb.onclick = YEREL
+    ? () => islem('yenile', {}, yb).then(() => { yb.disabled = false; toast('Veri yenilendi'); }, () => {})
+    : () => { const once = D.guncelleme; yb.disabled = true; yukle().then(() => toast(D.guncelleme !== once ? 'Yeni veri yüklendi.' : 'Bu en güncel veri. Bilgisayar saatte bir yeniler; sonraki ~' + sonrakiSaat() + '.'), () => toast('Veri alınamadı.')).finally(() => { yb.disabled = false; }); };
   filtreler(); uyarilar(); kutular(); isler(); takvim(); grafik(); tablo(); ozet();
 }
 const kanallar = () => D.kanallar.filter((k) => secili === 'hepsi' || k.kanal === secili);
