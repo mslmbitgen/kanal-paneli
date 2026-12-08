@@ -132,7 +132,7 @@
 
   <section class="card">
     <h2>Yayın takvimi</h2>
-    <p class="muted" style="margin:0">Gizli ve planlı videolar ile yüklenmeyi bekleyenler. Yükleme saatte bir otomatik yapılır.</p>
+    <p class="muted" style="margin:0">Gizli ve planlı videolar ile yüklenmeyi bekleyenler. Yükleme ve veri 15 dakikada bir otomatik yenilenir.</p>
     <div id="takvim"></div>
   </section>
 
@@ -178,8 +178,8 @@ const isaretle = (k, v = true) => { const o = isaret(); if (v) o[k] = Date.now()
 
 let D, YEREL = false, secili = 'hepsi', sirala = {k: 'yayin', yon: -1};
 
-// Saatlik görev verinin üretildiği saatten ~1 saat sonra yeniden gönderir (GitHub yayını ~1-2 dk sürer)
-const sonrakiSaat = () => saatStr(new Date(Math.max(Date.parse(D.guncelleme) + 3600e3, Date.now()) + 2 * 60e3).toISOString());
+// Görev verinin üretildiği saatten ~15 dk sonra yeniden gönderir (GitHub yayını ~1-2 dk sürer)
+const sonrakiSaat = () => saatStr(new Date(Math.max(Date.parse(D.guncelleme) + 900e3, Date.now()) + 2 * 60e3).toISOString());
 const yukle = () => fetch('data.json?' + Date.now(), {cache: 'no-store'}).then((r) => r.json()).then((d) => { D = d; ciz(); });
 fetch('/api/durum').then((r) => r.ok ? r.json() : null).then((j) => { YEREL = !!j?.yerel; }).catch(() => {}).finally(yukle);
 
@@ -208,7 +208,7 @@ function ciz() {
   const yb = document.getElementById('yenileBtn'); yb.hidden = false;
   yb.onclick = YEREL
     ? () => islem('yenile', {}, yb).then(() => { yb.disabled = false; toast('Veri yenilendi'); }, () => {})
-    : () => { const once = D.guncelleme; yb.disabled = true; yukle().then(() => toast(D.guncelleme !== once ? 'Yeni veri yüklendi.' : 'Bu en güncel veri. Bilgisayar saatte bir yeniler; sonraki ~' + sonrakiSaat() + '.'), () => toast('Veri alınamadı.')).finally(() => { yb.disabled = false; }); };
+    : () => { const once = D.guncelleme; yb.disabled = true; yukle().then(() => toast(D.guncelleme !== once ? 'Yeni veri yüklendi.' : 'Bu en güncel veri. Bilgisayar 15 dakikada bir yeniler; sonraki ~' + sonrakiSaat() + '.'), () => toast('Veri alınamadı.')).finally(() => { yb.disabled = false; }); };
   filtreler(); uyarilar(); kutular(); isler(); takvim(); grafik(); tablo(); ozet();
 }
 const kanallar = () => D.kanallar.filter((k) => secili === 'hepsi' || k.kanal === secili);
