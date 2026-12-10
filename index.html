@@ -107,6 +107,23 @@
   .md li { margin: 3px 0; }
   .md code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 14px; display: none; z-index: 10; max-width: 90vw; }
+  /* şu an + öneriler */
+  .now { display: grid; grid-template-columns: minmax(130px, 1.2fr) 1fr 1fr minmax(130px, 1.4fr); gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  .now:first-child { border-top: 0; }
+  .now .big { font-size: 22px; font-weight: 650; letter-spacing: -0.01em; }
+  .now .lbl { font-size: 12px; color: var(--text-secondary); }
+  .rise { display: grid; grid-template-columns: 1fr auto auto 130px; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--border); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .rise a { color: var(--text-primary); text-decoration: none; font-weight: 600; } .rise a:hover { text-decoration: underline; }
+  svg.spark { width: 100%; height: 30px; display: block; }
+  svg.spark rect { rx: 1; }
+  .kat { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 8px; background: var(--surface-2); white-space: nowrap; }
+  .kat.iyi { color: var(--good); } .kat.kotu { color: var(--critical); }
+  .oneri { display: grid; grid-template-columns: 22px 1fr; gap: 8px; padding: 9px 0; border-top: 1px solid var(--border); font-size: 14px; }
+  .oneri:first-child { border-top: 0; }
+  .oneri .ic { font-weight: 700; text-align: center; }
+  .oneri.crit .ic { color: var(--critical); } .oneri.warn .ic { color: var(--warning); } .oneri.ok .ic { color: var(--good); } .oneri.info .ic { color: var(--text-secondary); }
+  .live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: 6px; vertical-align: middle; }
+  @media (max-width: 600px) { .now { grid-template-columns: 1fr 1fr; } .rise { grid-template-columns: 1fr auto; } .rise svg, .rise .kat { display: none; } }
   @media (max-width: 600px) { .task { grid-template-columns: 1fr; } .task img { display: none; } .cal-row { grid-template-columns: 70px 1fr; } .cal-row > :last-child { grid-column: 1 / -1; } }
 </style>
 </head>
@@ -123,6 +140,20 @@
   <div class="filters" id="filters" role="toolbar" aria-label="Kanal filtresi"></div>
   <div id="uyarilar"></div>
   <section class="tiles" id="tiles"></section>
+
+  <section class="card">
+    <h2><span class="live"></span>Şu an</h2>
+    <p class="muted" style="margin:0 0 6px" id="simdiNot"></p>
+    <div id="simdi"></div>
+    <h3>Şu an en çok izlenenler <span class="muted" style="font-weight:400">(son 1 saat, eşitse son 24 saat)</span></h3>
+    <div id="yukselen"></div>
+  </section>
+
+  <section class="card">
+    <h2>Öneriler</h2>
+    <p class="muted" style="margin:0 0 6px">Verilerden kurallarla çıkarılır: aynı yaştaki videolarla karşılaştırma, yayın saati, başlık biçimi, son 7 gün.</p>
+    <div id="oneriler"></div>
+  </section>
 
   <section class="card">
     <h2>YouTube'da yapılacaklar</h2>
@@ -209,7 +240,59 @@ function ciz() {
   yb.onclick = YEREL
     ? () => islem('yenile', {}, yb).then(() => { yb.disabled = false; toast('Veri yenilendi'); }, () => {})
     : () => { const once = D.guncelleme; yb.disabled = true; yukle().then(() => toast(D.guncelleme !== once ? 'Yeni veri yüklendi.' : 'Bu en güncel veri. Bilgisayar 15 dakikada bir yeniler; sonraki ~' + sonrakiSaat() + '.'), () => toast('Veri alınamadı.')).finally(() => { yb.disabled = false; }); };
-  filtreler(); uyarilar(); kutular(); isler(); takvim(); grafik(); tablo(); ozet();
+  filtreler(); uyarilar(); kutular(); simdi(); oneriler(); isler(); takvim(); grafik(); tablo(); ozet();
+}
+
+// ---- anlık veri: 5 dakikada bir yeni data.json var mı bakılır (yazı yazılırken yenilenmez)
+const yaziyor = () => ['TEXTAREA', 'INPUT'].includes(document.activeElement?.tagName);
+const tazele = () => {
+  if (document.hidden || yaziyor() || !D) return;
+  const once = D.guncelleme;
+  fetch('data.json?' + Date.now(), {cache: 'no-store'}).then((r) => r.json()).then((d) => { if (d.guncelleme !== once) { D = d; ciz(); } }).catch(() => {});
+};
+setInterval(tazele, 5 * 60e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D && Date.now() - Date.parse(D.guncelleme) > 5 * 60e3) tazele(); });
+setInterval(() => { if (D) document.getElementById('guncel').textContent = 'Güncelleme: ' + tarihStr(D.guncelleme) + ' (' + once(D.guncelleme) + ')'; }, 60e3);
+const once = (iso) => { const dk = Math.round((Date.now() - Date.parse(iso)) / 60e3); return dk < 1 ? 'az önce' : dk < 60 ? `${dk} dk önce` : `${Math.floor(dk / 60)} sa ${dk % 60} dk önce`; };
+
+// 24 saatlik saatlik izlenme çubukları (eskiden yeniye); boş saat çizilmez
+const spark = (seri, renk) => {
+  if (!seri || !seri.length) return '';
+  const W = 120, H = 30, n = seri.length, w = W / n, max = Math.max(1, ...seri.filter((x) => x != null));
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Son 24 saat, saatlik izlenme">` +
+    seri.map((x, i) => x == null ? '' : `<rect x="${(i * w + 0.5).toFixed(1)}" y="${(H - Math.max(1, x / max * H)).toFixed(1)}" width="${(w - 1).toFixed(1)}" height="${Math.max(1, x / max * H).toFixed(1)}" fill="${renk}"><title>${n - i} saat önce: ${nf.format(x)} izlenme</title></rect>`).join('') + '</svg>';
+};
+const katEt = (v) => v.kat == null ? '' : `<span class="kat ${v.kat >= 1.5 ? 'iyi' : v.kat <= 0.5 ? 'kotu' : ''}" title="İlk ${v.katNe || ''} izlenmesi, kanalın son videolarının ortancasına göre">×${String(v.kat).replace('.', ',')}</span>`;
+
+function simdi() {
+  const A = D.anlik || {};
+  const ks = kanallar().filter((k) => A[k.kanal]);
+  const kapsam = Math.max(0, ...ks.map((k) => A[k.kanal].kapsam || 0));
+  document.getElementById('simdiNot').textContent = !ks.length ? '' : kapsam < 24
+    ? `Veri birikiyor: ${kapsam} saatlik kayıt var; 24 saat dolunca "son 24 saat" tam olur.`
+    : 'Herkese açık videoların izlenmesi 15 dakikada bir kaydedilir. YouTube sayaçları birkaç dakika geriden gelebilir.';
+  document.getElementById('simdi').innerHTML = ks.length ? ks.map((k) => {
+    const a = A[k.kanal];
+    return `<div class="now"><span><span class="dot" style="background:${KANAL[k.kanal].renk}"></span> <b>${KANAL[k.kanal].ad}</b></span>
+      <span><div class="big">${nf.format(a.son1s)}</div><div class="lbl">son 1 saat</div></span>
+      <span><div class="big">${nf.format(a.son24s)}</div><div class="lbl">son 24 saat</div></span>
+      <span>${spark(a.seri, KANAL[k.kanal].renk)}<div class="lbl">saatlik, son 24 saat</div></span></div>`;
+  }).join('') : '<div class="empty">Anlık veri henüz yok.</div>';
+  const vs = videolar().filter((v) => v.durum === 'public' && (v.son1s || v.son24s))
+    .sort((a, b) => (b.son1s || 0) - (a.son1s || 0) || (b.son24s || 0) - (a.son24s || 0)).slice(0, 6);
+  document.getElementById('yukselen').innerHTML = vs.length ? vs.map((v) => `<div class="rise">
+      <span><a href="${yt(v.id)}" target="_blank" rel="noopener">${esc(v.baslik.replace(/\s*#shorts/i, ''))}</a><br><span class="muted">${kanalEt(v)} · ${tarihStr(v.yayin)} · toplam ${nf.format(v.izlenme)}</span></span>
+      <span title="son 1 saat"><b>+${nf.format(v.son1s || 0)}</b> <span class="muted">1 sa</span></span>
+      <span title="son 24 saat">+${nf.format(v.son24s || 0)} <span class="muted">24 sa</span> ${katEt(v)}</span>
+      ${spark(v.seri, KANAL[v.kanal].renk)}</div>`).join('') : '<div class="empty">Son 24 saatte izlenme yok.</div>';
+}
+
+function oneriler() {
+  const IC = {crit: '!', warn: '▾', ok: '▴', info: 'i'};
+  const os = (D.oneriler || []).filter((o) => secili === 'hepsi' || !o.kanal || o.kanal === secili);
+  document.getElementById('oneriler').innerHTML = os.length ? os.map((o) => `<div class="oneri ${o.seviye}"><span class="ic" aria-hidden="true">${IC[o.seviye]}</span>
+    <span>${esc(o.metin)}${o.videoId ? ` <a href="${yt(o.videoId)}" target="_blank" rel="noopener" class="muted">videoyu aç ↗</a>` : ''}</span></div>`).join('')
+    : '<div class="empty">Şu an öneri yok: veriler olağan aralıkta.</div>';
 }
 const kanallar = () => D.kanallar.filter((k) => secili === 'hepsi' || k.kanal === secili);
 const videolar = () => D.videolar.filter((v) => secili === 'hepsi' || v.kanal === secili);
@@ -419,6 +502,7 @@ window.addEventListener('resize', () => D && grafik());
 
 const SUTUN = [
   ['baslik', 'Video', 't'], ['kanal', 'Kanal'], ['durum', 'Görünürlük'], ['yayin', 'Yayın'], ['izlenme', 'Görüntülenme', 'num'],
+  ['son24s', 'Son 24 sa', 'num'], ['ilk48', 'İlk 48 sa', 'num'], ['kat', 'Ortalamaya göre', 'num'],
   ['secenYuzde', 'Seçen %', 'num'], ['izlenmeYuzde', 'İzlenme %', 'num'], ['ortSure', 'İzlenen süre', 'num'],
   ['begeni', 'Beğeni', 'num'], ['abone', 'Abone', 'num'], ['yorum', 'Sabit yorum'],
 ];
@@ -436,6 +520,8 @@ function tablo() {
     if (k === 'durum') return gorunurluk(v) + (v.engel ? ' <span class="badge crit" title="' + esc(v.engel) + '">⊘ açılamaz</span>' : '');
     if (k === 'yayin') return tarihStr(x);
     if (k === 'yorum') return !v.sabitYorum ? '–' : (v.yorum === 'yazildi' || isaret()['yorum:' + v.id]) ? '<span class="badge ok">✓ yazıldı</span>' : v.durum !== 'public' ? '<span class="badge wait">◷ yayın bekliyor</span>' : '<span class="badge crit">! yazılacak</span>';
+    if (k === 'kat') return katEt(v) || '–';
+    if (k === 'ilk48' && x == null && v.ilk24 != null) return nf.format(v.ilk24) + ' <span class="muted">(24 sa)</span>';
     if (x == null) return '–';
     if (k === 'secenYuzde' || k === 'izlenmeYuzde') return '%' + (Math.round(x * 10) / 10).toLocaleString('tr-TR');
     if (k === 'ortSure') return x + ' sn';
