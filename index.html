@@ -191,7 +191,7 @@
 const KANAL = {
   kissa: {ad: 'Kıssa Vakti', renk: 'var(--series-kissa)'},
   futbol: {ad: 'Saha Dışı', renk: 'var(--series-futbol)'},
-  tekno: {ad: 'Müslüm Bitgen', renk: 'var(--series-tekno)'},
+  tekno: {ad: 'Nasıl Çözüldü?', renk: 'var(--series-tekno)'},
 };
 const nf = new Intl.NumberFormat('tr-TR');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -311,10 +311,8 @@ function uyarilar() {
     const ad = KANAL[k.kanal].ad;
     if (k.hata === 'giris') u.push(['crit', `<b>${ad}: YouTube izni düştü.</b> Yükleme ve güncelleme durdu. Bilgisayarda çalıştır: <code>npm run youtube -- giris ${k.kanal}</code>`]);
     else if (k.hata === 'bagli-degil') u.push(['warn', `<b>${ad}</b> bağlı değil: <code>npm run youtube -- giris ${k.kanal}</code>`]);
-    else if (k.izinTarihi) {
-      const gun = 7 - (Date.now() - new Date(k.izinTarihi)) / 864e5;
-      if (gun < 2) u.push(['warn', `<b>${ad}</b>: YouTube izni ${gun > 0 ? `yaklaşık ${Math.max(1, Math.round(gun * 24))} saat içinde` : 'her an'} düşebilir (uygulama Testing modunda). Düşünce: <code>npm run youtube -- giris ${k.kanal}</code>`]);
-    }
+    // 09.12.2026'dan beri uygulama "In production": izin 7 günde dolmaz, süre uyarısı yok.
+    // Gerçekten düşerse yukarıdaki 'giris' hatası kırmızı uyarı verir.
   }
   for (const q of kuyruk().filter((q) => q.gecikti)) u.push(['crit', `<b>${KANAL[q.kanal].ad}</b>: "${esc(q.baslik)}" yayın saati (${q.saat}) geçti ama yüklenmedi. <code>logs/site.log</code> dosyasına bak.`]);
   document.getElementById('uyarilar').innerHTML = u.map(([c, m]) => `<div class="alert ${c}">${m}</div>`).join('');
