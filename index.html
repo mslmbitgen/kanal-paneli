@@ -307,6 +307,7 @@ function filtreler() {
 
 function uyarilar() {
   const u = [];
+  if (D.uretimHatasi) u.push(['crit', `<b>Günlük üretim durdu.</b> ${esc(D.uretimHatasi)}`]);
   for (const k of kanallar()) {
     const ad = KANAL[k.kanal].ad;
     if (k.hata === 'giris') u.push(['crit', `<b>${ad}: YouTube izni düştü.</b> Yükleme ve güncelleme durdu. Bilgisayarda çalıştır: <code>npm run youtube -- giris ${k.kanal}</code>`]);
