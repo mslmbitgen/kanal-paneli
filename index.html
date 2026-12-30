@@ -459,7 +459,7 @@ function isler() {
       v.durum !== 'public' ? gorunurluk(v) : '')));
   h += grup('Kapak eksik', L.kapak.length, 'Otomatik kapak yüklenemedi (kanal telefonla doğrulanmamış olabilir). Studio > Ayrıntılar > Küçük resim.', L.kapak.map((v) => kart(v, '',
     `<a class="btn primary" href="${studio(v.id, 'edit')}" target="_blank" rel="noopener">Studio'da aç</a>${yapB('kapak:' + v.id)}`)));
-  h += grup('Oylama sonuçları', L.oy.length, 'Önde olan konunun konu listesindeki satırına "(oy)" yaz (ya da Claude\'a söyle); yazar onu havuzdan önce alır.', L.oy.map((v) => {
+  h += grup('Oylama sonuçları', L.oy.length, 'Oylama yayından sonra 3 gün sürer; bu sürede seçenekler çekilmez. Süre bitince önde olan konu sonraki üretimde kendiliğinden öne alınır.', L.oy.map((v) => {
     const t = v.oylar[0] + v.oylar[1], lider = v.oylar[0] === v.oylar[1] ? -1 : (v.oylar[0] > v.oylar[1] ? 0 : 1);
     const satir = v.secenekler.map((s, i) => `<div class="vote ${i === lider ? 'lead' : ''}"><span>${i + 1}️⃣ ${esc(s)}</span><span class="bar"><i style="width:${Math.round(100 * v.oylar[i] / t)}%"></i></span><span>${v.oylar[i]}</span></div>`).join('');
     return kart(v, `<div style="margin-bottom:8px">${satir}</div>`, yapB('oy:' + v.id) + `<span class="muted">${lider < 0 ? 'Berabere' : `Önde: ${esc(v.secenekler[lider])}`}</span>`);
