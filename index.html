@@ -360,7 +360,14 @@ function uyarilar() {
     // Gerçekten düşerse yukarıdaki 'giris' hatası kırmızı uyarı verir.
   }
   for (const q of kuyruk().filter((q) => q.gecikti)) u.push(['crit', `<b>${KANAL[q.kanal].ad}</b>: "${esc(q.baslik)}" yayın saati (${q.saat}) geçti ama yüklenmedi. <code>logs/site.log</code> dosyasına bak.`]);
+  // Shorts akışına girmeyen video (31.12.2026): 24 saat sonra anlık veriyle, ~2 gün sonra YouTube analitiğiyle kesin
+  for (const v of videolar().filter((v) => v.akis && !isaret()['akis:' + v.id])) {
+    u.push(['crit', `<b>${KANAL[v.kanal].ad}: "<a href="${yt(v.id)}" target="_blank" rel="noopener">${esc(v.baslik.replace(/\s*#shorts/i, ''))}</a>" Shorts akışına ${v.akis.kesin ? 'girmedi' : 'girmemiş olabilir'}.</b> ${esc(v.akis.metin)}
+      Studio'da İçerik listesindeki "Kısıtlamalar" sütununa, para kazanma simgesine ve videonun Analytics > Erişim sekmesindeki "Shorts akışında gösterilme" sayısına bak. Videoyu yeniden yükleme (kopya sayılır).
+      <a class="btn" href="${studio(v.id, 'analytics/tab-reach_viewers/period-default')}" target="_blank" rel="noopener">Studio'da aç</a> <button class="btn" data-akis="${v.id}">Gördüm</button>`]);
+  }
   document.getElementById('uyarilar').innerHTML = u.map(([c, m]) => `<div class="alert ${c}">${m}</div>`).join('');
+  document.querySelectorAll('#uyarilar [data-akis]').forEach((b) => b.onclick = () => { isaretle('akis:' + b.dataset.akis); uyarilar(); });
 }
 
 // ---- yapılacaklar listesi
