@@ -155,6 +155,18 @@
     <div id="oneriler"></div>
   </section>
 
+  <section class="card" id="haftalikKart">
+    <h2>Haftalık rapor <span class="muted" id="haftalikTarih" style="font-weight:400;font-size:14px"></span></h2>
+    <p class="muted" style="margin:0 0 6px">Her Pazar 10:00'dan sonra yazılır (analitik/haftalik/). Nedenler kurallarla çıkarılır; kesin değil, "olası" nedenlerdir.</p>
+    <div id="haftalik"></div>
+  </section>
+
+  <section class="card">
+    <h2>Yayın saati deneyi</h2>
+    <p class="muted" style="margin:0 0 6px">Kanal başına iki saat dilimi; ölçü ilk 48 saat izlenmesi. Her dilimde en az 10 video olmadan saat önerisi yapılmaz.</p>
+    <div id="saatDeneyi"></div>
+  </section>
+
   <section class="card">
     <h2>YouTube'da yapılacaklar</h2>
     <p class="muted" id="isAciklama" style="margin:0"></p>
@@ -240,7 +252,39 @@ function ciz() {
   yb.onclick = YEREL
     ? () => islem('yenile', {}, yb).then(() => { yb.disabled = false; toast('Veri yenilendi'); }, () => {})
     : () => { const once = D.guncelleme; yb.disabled = true; yukle().then(() => toast(D.guncelleme !== once ? 'Yeni veri yüklendi.' : 'Bu en güncel veri. Bilgisayar 15 dakikada bir yeniler; sonraki ~' + sonrakiSaat() + '.'), () => toast('Veri alınamadı.')).finally(() => { yb.disabled = false; }); };
-  filtreler(); uyarilar(); kutular(); simdi(); oneriler(); isler(); takvim(); grafik(); tablo(); ozet();
+  filtreler(); uyarilar(); kutular(); simdi(); oneriler(); haftalik(); saatDeneyi(); isler(); takvim(); grafik(); tablo(); ozet();
+}
+
+// ---- haftalık rapor (D.haftalik: son rapor + 4 hafta kararları) ve yayın saati deneyi (D.saatDeneyi)
+function haftalik() {
+  const H = D.haftalik, el = document.getElementById('haftalik'), kart = document.getElementById('haftalikKart');
+  const pazar = new Date().toLocaleDateString('en-US', {weekday: 'short', ...TZ}) === 'Sun';
+  const taze = H && (Date.now() - Date.parse(H.tarih + 'T10:00:00+03:00')) < 36 * 3600e3;
+  kart.style.borderColor = pazar && taze ? 'var(--good)' : '';
+  if (!H) { document.getElementById('haftalikTarih').textContent = ''; el.innerHTML = '<div class="empty">İlk rapor Pazar 3 Ocak 2027, 10:00\'dan sonra burada.</div>'; return; }
+  document.getElementById('haftalikTarih').textContent = `${H.baslangic} – ${H.bitis}${pazar && taze ? ' · bu Pazar yeni ✓' : ''}`;
+  const vid = (v) => `<li><a href="${yt(v.id)}" target="_blank" rel="noopener">${esc(v.baslik.replace(/\s*#shorts/i, ''))}</a> <span class="muted">(${esc(v.saat)} · ${esc(v.olcuAdi)} ${nf.format(v.olcu)}${v.secen != null ? ` · devam %${String(v.secen).replace('.', ',')}` : ''}${v.abone1000 != null ? ` · 1.000'de ${String(v.abone1000).replace('.', ',')} abone` : ''})</span><br><span class="muted">Olası neden: ${esc(v.nedenler.join('; '))}</span></li>`;
+  const ks = H.kanallar.filter((k) => secili === 'hepsi' || k.kanal === secili);
+  let h = ks.map((k) => {
+    const oneri = H.yorumKonulari?.[k.kanal] ?? [];
+    return `<h3><span class="dot" style="background:${KANAL[k.kanal].renk}"></span> ${KANAL[k.kanal].ad}</h3>
+      <div class="muted">${k.video} video · ${nf.format(k.izlenme)} izlenme · ${k.abone >= 0 ? '+' : ''}${k.abone} abone · <b>1.000 izlenmede ${k.abone1000 != null ? String(k.abone1000).replace('.', ',') : '–'} abone</b>${k.secen != null ? ` · izlemeye devam ortanca %${String(k.secen).replace('.', ',')}` : ''}${k.azVeri ? ' · <span class="badge wait">az veri</span>' : ''}</div>
+      <div style="margin-top:6px"><b>En iyi 3</b><ul style="margin:4px 0 8px;padding-left:20px">${k.enIyi.length ? k.enIyi.map(vid).join('') : '<li class="muted">yok</li>'}</ul>
+      <b>En zayıf 3</b><ul style="margin:4px 0 8px;padding-left:20px">${k.enZayif.length ? k.enZayif.map(vid).join('') : '<li class="muted">yok</li>'}</ul>
+      <b>Gelecek hafta tek deneme:</b> ${esc(k.deneme)}
+      <div style="margin-top:6px"><b>Yorumlardan konu önerileri:</b> ${oneri.length ? `<ul style="margin:4px 0;padding-left:20px">${oneri.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : '<span class="muted">bu hafta soru ya da istek yok</span>'}</div></div>`;
+  }).join('');
+  const kr = (H.kararlar || []).filter((k) => secili === 'hepsi' || k.kanal === secili);
+  h += `<h3>4 hafta kararı (büyüt / değiştir / durdur)</h3>` + (H.kararlar
+    ? kr.map((k) => `<div class="oneri ${k.karar === 'büyüt' ? 'ok' : k.karar === 'durdur' ? 'crit' : 'warn'}"><span class="ic" aria-hidden="true">${k.karar === 'büyüt' ? '▴' : k.karar === 'durdur' ? '!' : '▾'}</span><span><b>${KANAL[k.kanal].ad}: ${esc(k.karar.toLocaleUpperCase('tr'))}</b> · ${esc(k.metin)}</span></div>`).join('')
+    : `<div class="empty">${H.raporSayisi}. haftalık rapor; karar 4. rapordan sonra yazılır.</div>`);
+  el.innerHTML = h;
+}
+function saatDeneyi() {
+  const S = (D.saatDeneyi || []).filter((s) => secili === 'hepsi' || s.kanal === secili);
+  document.getElementById('saatDeneyi').innerHTML = S.length ? S.map((s) => `<div class="oneri ${s.hazir ? 'ok' : 'info'}"><span class="ic" aria-hidden="true">${s.hazir ? '▴' : 'i'}</span>
+    <span><b>${KANAL[s.kanal].ad}</b> · ${s.dilimler.map((d) => `${esc(d.saat)}: ${d.n}/10 video${d.ortanca48 != null ? `, ilk 48 sa ortanca ${nf.format(d.ortanca48)}` : ''}`).join(' · ')}<br><span class="muted">${esc(s.metin)}</span></span></div>`).join('')
+    : '<div class="empty">Deney verisi henüz yok.</div>';
 }
 
 // ---- anlık veri: 5 dakikada bir yeni data.json var mı bakılır (yazı yazılırken yenilenmez)
@@ -323,7 +367,10 @@ function uyarilar() {
 function isListesi() {
   const vs = videolar(), is = isaret();
   return {
-    yorum: vs.filter((v) => v.sabitYorum && v.durum === 'public' && v.yorum !== 'yazildi' && !is['yorum:' + v.id]),
+    // 31.12.2026: sabit yorum kendiliğinden gönderilmez; yalnızca yayında ve 3 günden yeni olanlar ('yazilacak') iş olur
+    yorum: vs.filter((v) => v.sabitYorum && v.durum === 'public' && v.yorum === 'yazilacak' && !is['yorum:' + v.id]),
+    // İlgili video: API ile eklenemiyor; Studio > Ayrıntılar > İlgili video (son 7 gün ve planlı videolar)
+    ilgili: vs.filter((v) => v.ilgili && !is['ilgili:' + v.id]),
     sabitle: vs.filter((v) => v.sabitlenecek && !is['sabit:' + v.id]),
     cevap: vs.flatMap((v) => (v.izleyici || []).filter((c) => !is['cevap:' + c.id]).map((c) => ({v, c}))),
     ac: vs.filter((v) => v.durum !== 'public' && (!v.planli || new Date(v.yayin) < Date.now() - 15 * 60e3) && !is['ac:' + v.id]),
@@ -339,7 +386,7 @@ function kutular() {
   const izl = gun.reduce((a, g) => a + (g.views || 0), 0);
   const eng = gun.reduce((a, g) => a + (g.engagedViews || 0), 0);
   const net = gun.reduce((a, g) => a + (g.subscribersGained || 0) - (g.subscribersLost || 0), 0);
-  const toplam = L.yorum.length + L.sabitle.length + L.cevap.length + L.ac.length + L.kapak.length;
+  const toplam = L.yorum.length + L.sabitle.length + L.cevap.length + L.ac.length + L.kapak.length + L.ilgili.length;
   const planli = videolar().filter((v) => v.durum !== 'public' && v.planli).length + kuyruk().length;
   const tiles = [
     ['Yapılacak iş', nf.format(toplam), toplam ? 'aşağıdaki listede' : 'hepsi tamam ✓'],
@@ -370,7 +417,7 @@ function isler() {
   const L = isListesi();
   document.getElementById('isAciklama').textContent = YEREL
     ? 'Düğmeler işi doğrudan YouTube\'da yapar. Sabitleme API ile yapılamadığı için Studio\'da tek tık kalır.'
-    : 'Kopyala ve Studio\'da aç ile yap; "Yaptım" bu tarayıcıda işaretler. Kanal hesabından yazılan yorumlar en geç 1 saatte kendiliğinden düşer.';
+    : 'Kopyala ve Studio\'da aç ile yap; "Yaptım" bu tarayıcıda işaretler. Sabit yorumu kanal hesabından yazınca iş 15 dakika içinde kendiliğinden düşer. Hiçbir yorum kendiliğinden gönderilmez.';
   const yapB = (k) => `<button class="btn" data-isaret="${k}">Yaptım</button>`;
   // Uzun gruplarda ilk 5 görünür, gerisi açılır bölmede
   const grup = (baslik, n, aciklama, ic) => {
@@ -399,9 +446,13 @@ function isler() {
       : c.oneri ? `<pre class="oneri">${esc(c.oneri)}</pre>` : '') + '</div>',
     (YEREL ? `<button class="btn primary" data-cevap="${c.id}" data-video="${v.id}">Cevabı gönder</button><button class="btn" data-oneri="${c.id}" data-video="${v.id}">✨ Yeni öneri</button><button class="btn" data-gec="${c.id}" data-video="${v.id}">Cevapsız geç</button>`
       : (c.oneri ? `<button class="btn primary" data-kopyametin="${esc(c.oneri)}">Kopyala</button>` : '') + `<a class="btn" href="https://www.youtube.com/watch?v=${v.id}&lc=${c.id}" target="_blank" rel="noopener">Yorumu aç</a>${yapB('cevap:' + c.id)}`))));
+  h += grup('İlgili video ekle', L.ilgili.length, 'YouTube API bunu yapamıyor. Studio > Ayrıntılar > "İlgili video" alanına aşağıdaki videoyu seç (aynı kanal, konusu en yakın ve ortalamanın üstünde izlenen).',
+    L.ilgili.map((v) => kart(v, `<div class="muted">İlgili: <a href="${yt(v.ilgili.id)}" target="_blank" rel="noopener">${esc(v.ilgili.baslik.replace(/\s*#shorts/i, ''))}</a><br>${esc(v.ilgili.neden)}</div>`,
+      `<a class="btn primary" href="${studio(v.id, 'edit')}" target="_blank" rel="noopener">Studio'da aç</a><button class="btn" data-kopyametin="${esc(v.ilgili.baslik)}">Başlığı kopyala</button>${yapB('ilgili:' + v.id)}`,
+      v.durum !== 'public' ? gorunurluk(v) : '')));
   h += grup('Kapak eksik', L.kapak.length, 'Otomatik kapak yüklenemedi (kanal telefonla doğrulanmamış olabilir). Studio > Ayrıntılar > Küçük resim.', L.kapak.map((v) => kart(v, '',
     `<a class="btn primary" href="${studio(v.id, 'edit')}" target="_blank" rel="noopener">Studio'da aç</a>${yapB('kapak:' + v.id)}`)));
-  h += grup('Oylama sonuçları', L.oy.length, 'Önde olan konuyu konu listesinde ilk açık satıra taşı (ya da Claude\'a söyle).', L.oy.map((v) => {
+  h += grup('Oylama sonuçları', L.oy.length, 'Önde olan konunun konu listesindeki satırına "(oy)" yaz (ya da Claude\'a söyle); yazar onu havuzdan önce alır.', L.oy.map((v) => {
     const t = v.oylar[0] + v.oylar[1], lider = v.oylar[0] === v.oylar[1] ? -1 : (v.oylar[0] > v.oylar[1] ? 0 : 1);
     const satir = v.secenekler.map((s, i) => `<div class="vote ${i === lider ? 'lead' : ''}"><span>${i + 1}️⃣ ${esc(s)}</span><span class="bar"><i style="width:${Math.round(100 * v.oylar[i] / t)}%"></i></span><span>${v.oylar[i]}</span></div>`).join('');
     return kart(v, `<div style="margin-bottom:8px">${satir}</div>`, yapB('oy:' + v.id) + `<span class="muted">${lider < 0 ? 'Berabere' : `Önde: ${esc(v.secenekler[lider])}`}</span>`);
@@ -518,7 +569,7 @@ function tablo() {
     if (k === 'kanal') return `<span class="dot" style="background:${KANAL[x].renk}"></span> ${KANAL[x].ad}`;
     if (k === 'durum') return gorunurluk(v) + (v.engel ? ' <span class="badge crit" title="' + esc(v.engel) + '">⊘ açılamaz</span>' : '');
     if (k === 'yayin') return tarihStr(x);
-    if (k === 'yorum') return !v.sabitYorum ? '–' : (v.yorum === 'yazildi' || isaret()['yorum:' + v.id]) ? '<span class="badge ok">✓ yazıldı</span>' : v.durum !== 'public' ? '<span class="badge wait">◷ yayın bekliyor</span>' : '<span class="badge crit">! yazılacak</span>';
+    if (k === 'yorum') return !v.sabitYorum ? '–' : (v.yorum === 'yazildi' || isaret()['yorum:' + v.id]) ? '<span class="badge ok">✓ yazıldı</span>' : v.durum !== 'public' ? '<span class="badge wait">◷ yayın bekliyor</span>' : v.yorum === 'gecti' ? '<span class="muted">yazılmadı (3 gün geçti)</span>' : '<span class="badge crit">! yazılacak</span>';
     if (k === 'kat') return katEt(v) || '–';
     if (k === 'ilk48' && x == null && v.ilk24 != null) return nf.format(v.ilk24) + ' <span class="muted">(24 sa)</span>';
     if (x == null) return '–';
