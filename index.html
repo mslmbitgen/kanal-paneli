@@ -302,6 +302,10 @@ function saatDeneyi() {
   document.getElementById('saatDeneyi').innerHTML = S.length ? S.map((s) => `<div class="oneri ${s.hazir ? 'ok' : 'info'}"><span class="ic" aria-hidden="true">${s.hazir ? '▴' : 'i'}</span>
     <span><b>${KANAL[s.kanal].ad}</b> · ${s.dilimler.map((d) => `${esc(d.saat)}: ${d.n}/10 video${d.ortanca48 != null ? `, ilk 48 sa ortanca ${nf.format(d.ortanca48)}` : ''}`).join(' · ')}<br><span class="muted">${esc(s.metin)}</span></span></div>`).join('')
     : '<div class="empty">Deney verisi henüz yok.</div>';
+  // Açılış deneyi (31.12.2026, denetim H): yeni okunaklı açılışlı ilk 10 video ile eski açılış
+  const A = (D.acilisDeneyi || []).filter((s) => secili === 'hepsi' || s.kanal === secili);
+  if (A.length) document.getElementById('saatDeneyi').innerHTML += '<h3>Açılış deneyi (yeni açılış, 02.01.2027\'den beri)</h3>' + A.map((s) => `<div class="oneri ${s.hazir ? 'ok' : 'info'}"><span class="ic" aria-hidden="true">${s.hazir ? '▴' : 'i'}</span>
+    <span><b>${KANAL[s.kanal].ad}</b> · yeni ${s.yeni.n}/10 video<br><span class="muted">${esc(s.metin)}</span></span></div>`).join('');
 }
 
 // ---- anlık veri: 5 dakikada bir yeni data.json var mı bakılır (yazı yazılırken yenilenmez)
@@ -430,6 +434,7 @@ function onaylar() {
       : `<button class="btn primary" data-onay="${i}" ${digerEngel.length || !b.video ? 'disabled title="Önce engeller giderilmeli"' : ''}>Onaylıyorum</button>`;
     return `<div class="onay"><div class="onay-ust"><span>${kanalEt(b)} · ${esc(b.tarih)} ${esc(b.saat)} · <b>${esc(b.baslik)}</b> ${durum}</span><span class="actions">${dugme}</span></div>
       ${digerEngel.map((e) => `<div class="engel">• ${esc(e)}</div>`).join('')}
+      ${digerEngel.some((e) => /^görsel kontrol/.test(e)) ? `<div class="actions" style="margin:4px 0"><button class="btn" data-gorsel="${i}">Kareleri gördüm, görsel kontrol yanlış: geç</button></div>` : ''}
       <details ${i === 0 && !b.onayli ? 'open' : ''}><summary>Video, kareler, senaryo ve kaynak (${esc(anahtar)})</summary>
       <div class="onay-govde"><div>${b.video ? `<video controls preload="metadata" src="${b.video}"></video>` : '<p class="engel">mp4 yok</p>'}</div>
       <div>
@@ -448,6 +453,11 @@ function onaylar() {
     const b = ayr[btn.dataset.onay];
     if (!confirm(`"${b.baslik}" videosunu onaylıyor musun?\nOnaydan sonra ${b.tarih} ${b.saat} için YouTube'a yüklenip zamanlanabilir.`)) return;
     yenidenYukle(); islem('onayla', {kanal: b.kanal, tarih: b.tarih, konu: b.konu}, btn).then(() => toast('Onaylandı'), () => {});
+  });
+  el.querySelectorAll('[data-gorsel]').forEach((btn) => btn.onclick = () => {
+    const b = ayr[btn.dataset.gorsel];
+    if (!confirm('Görsel kontrolün bulduğu sorunları kareler ve videoda gördün ve sorun olmadığına karar verdin mi?')) return;
+    yenidenYukle(); islem('gorsel-gec', {kanal: b.kanal, tarih: b.tarih, konu: b.konu}, btn).then(() => toast('Görsel kontrol elle geçildi'), () => {});
   });
   el.querySelectorAll('[data-geri]').forEach((btn) => btn.onclick = () => {
     const b = ayr[btn.dataset.geri];
