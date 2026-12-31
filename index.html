@@ -125,6 +125,17 @@
   .live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--good); margin-right: 6px; vertical-align: middle; }
   @media (max-width: 600px) { .now { grid-template-columns: 1fr 1fr; } .rise { grid-template-columns: 1fr auto; } .rise svg, .rise .kat { display: none; } }
   @media (max-width: 600px) { .task { grid-template-columns: 1fr; } .task img { display: none; } .cal-row { grid-template-columns: 70px 1fr; } .cal-row > :last-child { grid-column: 1 / -1; } }
+  .onay { border-top: 1px solid var(--border); padding: 14px 0; }
+  .onay:first-child { border-top: 0; }
+  .onay-ust { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  .onay-govde { display: grid; grid-template-columns: 270px 1fr; gap: 16px; margin-top: 10px; }
+  .onay-govde video { width: 270px; border-radius: 8px; background: #000; }
+  .onay img.kareler { width: 100%; max-width: 100%; display: block; border-radius: 8px; margin-top: 6px; }
+  .onay pre { white-space: pre-wrap; font: inherit; font-size: 14px; background: var(--surface-2); border-radius: 8px; padding: 10px 12px; margin: 4px 0 10px; max-height: 360px; overflow: auto; }
+  .onay .arapca { direction: rtl; font-size: 18px; }
+  .engel { color: var(--critical); font-size: 13px; margin: 4px 0; }
+  .stok { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; margin: 4px 0 0; }
+  @media (max-width: 700px) { .onay-govde { grid-template-columns: 1fr; } .onay-govde video { width: 100%; } }
 </style>
 </head>
 <body>
@@ -139,6 +150,12 @@
   </header>
   <div class="filters" id="filters" role="toolbar" aria-label="Kanal filtresi"></div>
   <div id="uyarilar"></div>
+  <section class="card" id="onayKart" hidden>
+    <h2>Yayın onayı <span class="muted" id="onaySayi" style="font-weight:400;font-size:14px"></span></h2>
+    <p class="muted" style="margin:0 0 6px">Kıssa Vakti videoları burada "Onaylıyorum" denmeden YouTube'a yüklenmez ve zamanlanmaz. Bütün kanallarda kontrol notunda çözülmemiş "doğrulanamadı / bakılmalı", görsel kontrolde kalan sahne ya da üretilemeyen çizim varsa video bekler. Onaydan sonra video değişirse onay düşer.</p>
+    <div class="stok" id="stok"></div>
+    <div id="onaylar"></div>
+  </section>
   <section class="tiles" id="tiles"></section>
 
   <section class="card">
@@ -252,7 +269,7 @@ function ciz() {
   yb.onclick = YEREL
     ? () => islem('yenile', {}, yb).then(() => { yb.disabled = false; toast('Veri yenilendi'); }, () => {})
     : () => { const once = D.guncelleme; yb.disabled = true; yukle().then(() => toast(D.guncelleme !== once ? 'Yeni veri yüklendi.' : 'Bu en güncel veri. Bilgisayar 15 dakikada bir yeniler; sonraki ~' + sonrakiSaat() + '.'), () => toast('Veri alınamadı.')).finally(() => { yb.disabled = false; }); };
-  filtreler(); uyarilar(); kutular(); simdi(); oneriler(); haftalik(); saatDeneyi(); isler(); takvim(); grafik(); tablo(); ozet();
+  filtreler(); uyarilar(); onaylar(); kutular(); simdi(); oneriler(); haftalik(); saatDeneyi(); isler(); takvim(); grafik(); tablo(); ozet();
 }
 
 // ---- haftalık rapor (D.haftalik: son rapor + 4 hafta kararları) ve yayın saati deneyi (D.saatDeneyi)
@@ -352,6 +369,11 @@ function filtreler() {
 function uyarilar() {
   const u = [];
   if (D.uretimHatasi) u.push(['crit', `<b>Günlük üretim durdu.</b> ${esc(D.uretimHatasi)}`]);
+  // 31.12.2026 (denetim F): giriş düşmesi (kırmızı) ve limit/kota (sarı) ayrı uyarılar
+  const SU = {claudeGiris: 'Claude girişi düştü', claudeLimit: 'Claude kullanım limiti', youtubeGiris: 'YouTube izni düştü', youtubeKota: 'YouTube kotası doldu', sesKredi: 'ElevenLabs kredisi / ödeme'};
+  for (const x of D.sistemUyarilari || []) u.push([x.seviye, `<b>${esc(SU[x.anahtar] || x.anahtar)}</b> (${tarihStr(x.zaman)}): ${esc(x.mesaj)}`]);
+  if (D.yuklemeKilidi) u.push(['warn', '<b>YouTube yüklemesi kilitli.</b> Videolar üretiliyor ama yüklenmiyor ve zamanlanmıyor (.youtube/yukleme-kilidi.txt; denetim düzeltmeleri onaylanınca kaldırılır).']);
+  for (const [k, g] of Object.entries(D.stok || {})) if (g < (D.stokHedef || 3)) u.push([g === 0 ? 'crit' : 'warn', `<b>${KANAL[k]?.ad || k}: onaylı stok ${g} gün</b> (hedef ${D.stokHedef || 3} gün). ${k === 'kissa' ? 'Onay bekleyen videoları aşağıdan onayla.' : 'Üretim stoku tamamlıyor.'}`]);
   for (const k of kanallar()) {
     const ad = KANAL[k.kanal].ad;
     if (k.hata === 'giris') u.push(['crit', `<b>${ad}: YouTube izni düştü.</b> Yükleme ve güncelleme durdu. Bilgisayarda çalıştır: <code>npm run youtube -- giris ${k.kanal}</code>`]);
@@ -367,7 +389,70 @@ function uyarilar() {
       <a class="btn" href="${studio(v.id, 'analytics/tab-reach_viewers/period-default')}" target="_blank" rel="noopener">Studio'da aç</a> <button class="btn" data-akis="${v.id}">Gördüm</button>`]);
   }
   document.getElementById('uyarilar').innerHTML = u.map(([c, m]) => `<div class="alert ${c}">${m}</div>`).join('');
+  // Telefonda sekme başlığından görünsün: kırmızı uyarı ve onay bekleyen sayısı
+  const kirmizi = u.filter(([c]) => c === 'crit').length, onayBek = (D.bekleyen || []).filter((b) => b.onayGerekli && !b.onayli).length;
+  document.title = (kirmizi ? `⚠${kirmizi} ` : '') + (onayBek ? `(${onayBek} onay) ` : '') + 'Kanal Paneli';
   document.querySelectorAll('#uyarilar [data-akis]').forEach((b) => b.onclick = () => { isaretle('akis:' + b.dataset.akis); uyarilar(); });
+}
+
+// ---- yayın onayı (31.12.2026, denetim B). Yerel panelde senaryo, kaynak metin, kareler ve video; GitHub'da yalnızca liste.
+let ONAY_AYRINTI = null;
+function onaylar() {
+  const kart = document.getElementById('onayKart'), el = document.getElementById('onaylar');
+  const bek = (D.bekleyen || []).filter((b) => secili === 'hepsi' || b.kanal === secili);
+  document.getElementById('stok').innerHTML = Object.entries(D.stok || {}).map(([k, g]) =>
+    `<span>${kanalEt({kanal: k})}: <b style="color:${g >= (D.stokHedef || 3) ? 'var(--good)' : g ? 'var(--warning)' : 'var(--critical)'}">${g} gün</b> onaylı stok</span>`).join('');
+  kart.hidden = !YEREL && !bek.length && !Object.keys(D.stok || {}).length;
+  document.getElementById('onaySayi').textContent = bek.length ? `${bek.length} video bekliyor` : 'bekleyen yok';
+  if (!bek.length && !YEREL) { el.innerHTML = '<p class="muted">Yüklenmeyi bekleyen video yok.</p>'; return; }
+  if (!YEREL) {
+    el.innerHTML = bek.map((b) => `<div class="onay"><div class="onay-ust"><span>${kanalEt(b)} · ${esc(b.tarih)} ${esc(b.saat)} · <b>${esc(b.baslik)}</b></span>
+      <span class="badge ${b.engeller.length ? 'crit' : 'ok'}">${b.engeller.length ? 'bekliyor' : 'hazır'}</span></div>
+      ${b.engeller.map((e) => `<div class="engel">• ${esc(e)}</div>`).join('')}</div>`).join('') +
+      '<p class="muted">Onay ekranı (video, kareler, senaryo, kaynak) bilgisayardaki yerel panelde açılır: <code>npm run panel</code></p>';
+    return;
+  }
+  if (!ONAY_AYRINTI) {
+    el.innerHTML = '<p class="muted">Onay ayrıntıları yükleniyor…</p>';
+    fetch('/api/onay-listesi', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'}).then((r) => r.json())
+      .then((j) => { ONAY_AYRINTI = j.paketler || []; onaylar(); }).catch((e) => { el.innerHTML = `<p class="engel">Onay listesi alınamadı: ${esc(e.message)}</p>`; });
+    return;
+  }
+  const ayr = ONAY_AYRINTI.filter((b) => secili === 'hepsi' || b.kanal === secili);
+  document.getElementById('onaySayi').textContent = ayr.length ? `${ayr.length} video bekliyor` : 'bekleyen yok';
+  if (!ayr.length) { el.innerHTML = '<p class="muted">Yüklenmeyi bekleyen video yok.</p>'; return; }
+  el.innerHTML = ayr.map((b, i) => {
+    const anahtar = `${b.kanal}/${b.tarih}/${b.konu}`;
+    const digerEngel = b.engeller.filter((e) => !/^onay bekliyor|^onaydan sonra/.test(e));
+    const durum = b.onayli ? (b.onayGerekli ? '<span class="badge ok">✓ onaylandı</span>' : '<span class="badge ok">onay gerekmiyor</span>') : '<span class="badge wait">onay bekliyor</span>';
+    const dugme = !b.onayGerekli ? '' : b.onayli
+      ? `<button class="btn" data-geri="${i}">Onayı geri al</button>`
+      : `<button class="btn primary" data-onay="${i}" ${digerEngel.length || !b.video ? 'disabled title="Önce engeller giderilmeli"' : ''}>Onaylıyorum</button>`;
+    return `<div class="onay"><div class="onay-ust"><span>${kanalEt(b)} · ${esc(b.tarih)} ${esc(b.saat)} · <b>${esc(b.baslik)}</b> ${durum}</span><span class="actions">${dugme}</span></div>
+      ${digerEngel.map((e) => `<div class="engel">• ${esc(e)}</div>`).join('')}
+      <details ${i === 0 && !b.onayli ? 'open' : ''}><summary>Video, kareler, senaryo ve kaynak (${esc(anahtar)})</summary>
+      <div class="onay-govde"><div>${b.video ? `<video controls preload="metadata" src="${b.video}"></video>` : '<p class="engel">mp4 yok</p>'}</div>
+      <div>
+        <b>Senaryo (seslendirilen metin)</b><pre>${esc(b.senaryo || '(metin.md yok)')}</pre>
+        ${b.ayetler.length ? `<b>Ayetler (Arapça ve Diyanet meali)</b>${b.ayetler.map((a) => `<pre><span class="arapca">${esc(a.arapca)}</span>\n\n${esc(a.ref)}: ${esc(a.meal)}</pre>`).join('')}` : ''}
+        <b>Kaynak ve kontrol notları</b><pre>${esc(b.kontrol || '(kontrol-notlari.md yok)')}</pre>
+        ${b.gorselKontrol ? `<b>Görsel kontrol</b><pre>${esc(b.gorselKontrol)}</pre>` : ''}
+        <b>YouTube açıklaması</b><pre>${esc(b.aciklama)}</pre>
+        ${b.sabitYorum ? `<b>Sabit yorum</b><pre>${esc(b.sabitYorum)}</pre>` : ''}
+      </div></div>
+      ${b.kareler ? `<b>Kareler</b> <span class="muted">(0, 0,5, 1, 2, 3 sn, sonra her 4 sn)</span><img class="kareler" loading="lazy" src="${b.kareler}" alt="kareler">` : ''}
+      </details></div>`;
+  }).join('');
+  const yenidenYukle = () => { ONAY_AYRINTI = null; };
+  el.querySelectorAll('[data-onay]').forEach((btn) => btn.onclick = () => {
+    const b = ayr[btn.dataset.onay];
+    if (!confirm(`"${b.baslik}" videosunu onaylıyor musun?\nOnaydan sonra ${b.tarih} ${b.saat} için YouTube'a yüklenip zamanlanabilir.`)) return;
+    yenidenYukle(); islem('onayla', {kanal: b.kanal, tarih: b.tarih, konu: b.konu}, btn).then(() => toast('Onaylandı'), () => {});
+  });
+  el.querySelectorAll('[data-geri]').forEach((btn) => btn.onclick = () => {
+    const b = ayr[btn.dataset.geri];
+    yenidenYukle(); islem('onay-geri', {kanal: b.kanal, tarih: b.tarih, konu: b.konu}, btn).then(() => toast('Onay geri alındı'), () => {});
+  });
 }
 
 // ---- yapılacaklar listesi
