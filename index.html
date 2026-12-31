@@ -374,7 +374,7 @@ function uyarilar() {
   const u = [];
   if (D.uretimHatasi) u.push(['crit', `<b>Günlük üretim durdu.</b> ${esc(D.uretimHatasi)}`]);
   // 31.12.2026 (denetim F): giriş düşmesi (kırmızı) ve limit/kota (sarı) ayrı uyarılar
-  const SU = {claudeGiris: 'Claude girişi düştü', claudeLimit: 'Claude kullanım limiti', youtubeGiris: 'YouTube izni düştü', youtubeKota: 'YouTube kotası doldu', sesKredi: 'ElevenLabs kredisi / ödeme'};
+  const SU = {claudeGiris: 'Claude girişi düştü', claudeLimit: 'Claude kullanım limiti', youtubeGiris: 'YouTube izni düştü', youtubeKota: 'YouTube kotası doldu', sesKredi: 'ElevenLabs kredisi / ödeme', gorselKontrol: 'Görsel kontrolden geçmeyen video'};
   for (const x of D.sistemUyarilari || []) u.push([x.seviye, `<b>${esc(SU[x.anahtar] || x.anahtar)}</b> (${tarihStr(x.zaman)}): ${esc(x.mesaj)}`]);
   if (D.yuklemeKilidi) u.push(['warn', '<b>YouTube yüklemesi kilitli.</b> Videolar üretiliyor ama yüklenmiyor ve zamanlanmıyor (.youtube/yukleme-kilidi.txt; denetim düzeltmeleri onaylanınca kaldırılır).']);
   for (const [k, g] of Object.entries(D.stok || {})) if (g < (D.stokHedef || 3)) u.push([g === 0 ? 'crit' : 'warn', `<b>${KANAL[k]?.ad || k}: onaylı stok ${g} gün</b> (hedef ${D.stokHedef || 3} gün). ${k === 'kissa' ? 'Onay bekleyen videoları aşağıdan onayla.' : 'Üretim stoku tamamlıyor.'}`]);
