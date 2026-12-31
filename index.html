@@ -192,7 +192,7 @@
 
   <section class="card">
     <h2>Yayın takvimi</h2>
-    <p class="muted" style="margin:0">Gizli ve planlı videolar ile yüklenmeyi bekleyenler. Yükleme ve veri 15 dakikada bir otomatik yenilenir.</p>
+    <p class="muted" style="margin:0">Planlı videolar ile yüklenmeyi bekleyenler. Planlı videolar YouTube'da saatine kadar "gizli" görünür, saatinde kendiliğinden açılır. Yükleme ve veri 15 dakikada bir otomatik yenilenir.</p>
     <div id="takvim"></div>
   </section>
 
@@ -374,7 +374,7 @@ function uyarilar() {
   const u = [];
   if (D.uretimHatasi) u.push(['crit', `<b>Günlük üretim durdu.</b> ${esc(D.uretimHatasi)}`]);
   // 31.12.2026 (denetim F): giriş düşmesi (kırmızı) ve limit/kota (sarı) ayrı uyarılar
-  const SU = {claudeGiris: 'Claude girişi düştü', claudeLimit: 'Claude kullanım limiti', youtubeGiris: 'YouTube izni düştü', youtubeKota: 'YouTube kotası doldu', sesKredi: 'ElevenLabs kredisi / ödeme', gorselKontrol: 'Görsel kontrolden geçmeyen video'};
+  const SU = {claudeGiris: 'Claude girişi düştü', claudeLimit: 'Claude kullanım limiti', youtubeGiris: 'YouTube izni düştü', youtubeKota: 'YouTube kotası doldu', sesKredi: 'ElevenLabs kredisi / ödeme', gorselKontrol: 'Görsel kontrolden geçmeyen video', eskiSurumAcik: 'Eski sürüm herkese açık'};
   for (const x of D.sistemUyarilari || []) u.push([x.seviye, `<b>${esc(SU[x.anahtar] || x.anahtar)}</b> (${tarihStr(x.zaman)}): ${esc(x.mesaj)}`]);
   if (D.yuklemeKilidi) u.push(['warn', '<b>YouTube yüklemesi kilitli.</b> Videolar üretiliyor ama yüklenmiyor ve zamanlanmıyor (.youtube/yukleme-kilidi.txt; denetim düzeltmeleri onaylanınca kaldırılır).']);
   for (const [k, g] of Object.entries(D.stok || {})) if (g < (D.stokHedef || 3)) u.push([g === 0 ? 'crit' : 'warn', `<b>${KANAL[k]?.ad || k}: onaylı stok ${g} gün</b> (hedef ${D.stokHedef || 3} gün). ${k === 'kissa' ? 'Onay bekleyen videoları aşağıdan onayla.' : 'Üretim stoku tamamlıyor.'}`]);
@@ -513,7 +513,7 @@ const gorunurluk = (v) => v.durum === 'public' ? '<span class="badge ok">● her
   : v.planli && new Date(v.yayin) > Date.now() ? `<span class="badge wait">◷ planlı · ${kalan(v.yayin)}</span>`
   : '<span class="badge crit">● gizli</span>';
 // Herkese açma eylemi: engel varsa sebebi yazar, yerel panelde düğme, GitHub'da Studio bağlantısı
-const acmaEylemi = (v, etiket, ana = true) => v.durum === 'public' ? '' : v.engel
+const acmaEylemi = (v, etiket, ana = true) => v.durum === 'public' || v.eskiSurum ? '' : v.engel
   ? `<span class="badge crit" title="API ile açılamıyor">⊘ Buradan açılamaz: ${esc(v.engel)}</span><a class="btn${ana ? ' primary' : ''}" href="${studio(v.id, 'edit')}" target="_blank" rel="noopener">Studio'da aç</a>`
   : (YEREL ? `<button class="btn${ana ? ' primary' : ''}" data-yayinla="${v.id}">${etiket}</button>` : '') + `<a class="btn" href="${studio(v.id, 'edit')}" target="_blank" rel="noopener">Studio${YEREL ? '' : '\'da görünürlük'}</a>`;
 const kart = (v, govde, eylem, meta = '') => `<div class="task">
@@ -586,10 +586,15 @@ function isler() {
 // ---- yayın takvimi: planlı/gizli videolar + yükleme kuyruğu
 function takvim() {
   const ogeler = [
-    ...videolar().filter((v) => v.durum !== 'public').map((v) => ({tip: 'video', zaman: v.yayin, v})),
+    ...videolar().filter((v) => v.durum !== 'public' && !v.eskiSurum).map((v) => ({tip: 'video', zaman: v.yayin, v})),
     ...kuyruk().map((q) => ({tip: 'kuyruk', zaman: new Date(`${q.tarih}T${q.saat}:00+03:00`).toISOString(), q})),
   ].sort((a, b) => a.zaman.localeCompare(b.zaman));
-  if (!ogeler.length) { document.getElementById('takvim').innerHTML = '<div class="empty">Planlı video yok.</div>'; return; }
+  // Eski sürümler (yerine yenisi yüklendi): takvimde değil, en altta kapalı listede; düğme yok, açılmaz
+  const eskiler = videolar().filter((v) => v.eskiSurum).sort((a, b) => a.yayin.localeCompare(b.yayin));
+  const eskiHtml = eskiler.length ? `<details style="margin-top:14px"><summary class="muted">Eski sürümler (${eskiler.length}): yerine yenisi yüklendi, gizli kalacak; açmayın</summary>` +
+    eskiler.map((v) => { const y = videolar().find((x) => x.id === v.eskiSurum);
+      return `<div class="cal-row"><span class="muted">${tarihStr(v.yayin)}</span><span>${kanalEt(v)} — <span class="muted">${esc(v.baslik.replace(/\s*#shorts/i, ''))}</span><br>${v.durum === 'public' ? '<span class="badge crit">! açık: yeniden gizli yapılmalı</span>' : '<span class="badge">gizli · eski sürüm</span>'}</span><span class="muted">yerine: ${y ? esc(y.baslik.replace(/\s*#shorts/i, '')) + (y.durum === 'public' ? ' (yayında)' : ' (planlı ' + saatStr(y.yayin) + ')') : esc(v.eskiSurum)}</span></div>`; }).join('') + '</details>' : '';
+  if (!ogeler.length) { document.getElementById('takvim').innerHTML = '<div class="empty">Planlı video yok.</div>' + eskiHtml; return; }
   let h = '', gun = '';
   for (const o of ogeler) {
     const g = gunAnahtar(o.zaman);
@@ -603,7 +608,7 @@ function takvim() {
       h += `<div class="cal-row"><span><b>${q.saat}</b></span><span>${kanalEt(q)} — ${esc(q.baslik.replace(/\s*#shorts/i, ''))}<br>${q.gecikti ? '<span class="badge crit">! yüklenmedi, saati geçti</span>' : '<span class="badge">⇡ yükleme bekliyor (otomatik)</span>'}</span><span class="muted">${esc(q.konu)}</span></div>`;
     }
   }
-  const el = document.getElementById('takvim'); el.innerHTML = h;
+  const el = document.getElementById('takvim'); el.innerHTML = h + eskiHtml;
   el.querySelectorAll('[data-yayinla]').forEach((b) => b.onclick = () => { if (confirm('Planı beklemeden şimdi herkese açık yapılsın mı?')) islem('yayinla', {id: b.dataset.yayinla}, b).then(() => toast('Video yayında.'), () => {}); });
 }
 
