@@ -431,9 +431,16 @@ function onaylar() {
     const durum = b.onayli ? (b.onayGerekli ? '<span class="badge ok">✓ onaylandı</span>' : '<span class="badge ok">onay gerekmiyor</span>') : '<span class="badge wait">onay bekliyor</span>';
     const dugme = !b.onayGerekli ? '' : b.onayli
       ? `<button class="btn" data-geri="${i}">Onayı geri al</button>`
-      : `<button class="btn primary" data-onay="${i}" ${digerEngel.length || !b.video ? 'disabled title="Önce engeller giderilmeli"' : ''}>Onaylıyorum</button>`;
+      : digerEngel.length || !b.video
+        ? `<span class="muted" style="font-size:13px">Onaylanamaz: önce kırmızı sorun giderilmeli</span><button class="btn" disabled>Onaylıyorum</button>`
+        : `<button class="btn primary" data-onay="${i}">Onaylıyorum</button>`;
+    // 31.12.2026: engelli paketin ne zaman kendiliğinden yeniden deneneceği (gunluk.ps1: kalan/eksik video her turda yeniden üretilir)
+    const sonra = digerEngel.some((e) => /^görsel kontrol|^çizim üretilemedi/.test(e))
+      ? '<div class="muted" style="font-size:13px;margin:2px 0 4px">Sabah 09:00 üretiminde kendiliğinden yeniden çizilip kontrol edilecek; geçerse burada onay düğmesi açılır. Kareler sana sorunsuz görünüyorsa aşağıdaki "geç" düğmesi var.</div>'
+      : '';
     return `<div class="onay"><div class="onay-ust"><span>${kanalEt(b)} · ${esc(b.tarih)} ${esc(b.saat)} · <b>${esc(b.baslik)}</b> ${durum}</span><span class="actions">${dugme}</span></div>
       ${digerEngel.map((e) => `<div class="engel">• ${esc(e)}</div>`).join('')}
+      ${sonra}
       ${digerEngel.some((e) => /^görsel kontrol/.test(e)) ? `<div class="actions" style="margin:4px 0"><button class="btn" data-gorsel="${i}">Kareleri gördüm, görsel kontrol yanlış: geç</button></div>` : ''}
       <details ${i === 0 && !b.onayli ? 'open' : ''}><summary>Video, kareler, senaryo ve kaynak (${esc(anahtar)})</summary>
       <div class="onay-govde"><div>${b.video ? `<video controls preload="metadata" src="${b.video}"></video>` : '<p class="engel">mp4 yok</p>'}</div>
