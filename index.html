@@ -450,7 +450,7 @@ function onaylar() {
         <b>Kaynak ve kontrol notları</b><pre>${esc(b.kontrol || '(kontrol-notlari.md yok)')}</pre>
         ${b.gorselKontrol ? `<b>Görsel kontrol</b><pre>${esc(b.gorselKontrol)}</pre>` : ''}
         <b>YouTube açıklaması</b><pre>${esc(b.aciklama)}</pre>
-        ${b.sabitYorum ? `<b>Sabit yorum</b><pre>${esc(b.sabitYorum)}</pre>` : ''}
+
       </div></div>
       ${b.kareler ? `<b>Kareler</b> <span class="muted">(0, 0,5, 1, 2, 3 sn, sonra her 4 sn)</span><img class="kareler" loading="lazy" src="${b.kareler}" alt="kareler">` : ''}
       </details></div>`;
@@ -477,10 +477,11 @@ function isListesi() {
   const vs = videolar(), is = isaret();
   return {
     // 31.12.2026: sabit yorum kendiliğinden gönderilmez; yalnızca yayında ve 3 günden yeni olanlar ('yazilacak') iş olur
-    yorum: vs.filter((v) => v.sabitYorum && v.durum === 'public' && v.yorum === 'yazilacak' && !is['yorum:' + v.id]),
+    // 01.01.2027: sabit yorum kaldırıldı (kullanıcı kararı); iş listesine girmez
+    yorum: [],
     // İlgili video: API ile eklenemiyor; Studio > Ayrıntılar > İlgili video (son 7 gün ve planlı videolar)
     ilgili: vs.filter((v) => v.ilgili && !is['ilgili:' + v.id]),
-    sabitle: vs.filter((v) => v.sabitlenecek && !is['sabit:' + v.id]),
+    sabitle: [],
     cevap: vs.flatMap((v) => (v.izleyici || []).filter((c) => !is['cevap:' + c.id]).map((c) => ({v, c}))),
     ac: vs.filter((v) => v.durum !== 'public' && (!v.planli || new Date(v.yayin) < Date.now() - 15 * 60e3) && !is['ac:' + v.id]),
     kapak: vs.filter((v) => v.kapakEksik && !is['kapak:' + v.id]),
@@ -526,7 +527,7 @@ function isler() {
   const L = isListesi();
   document.getElementById('isAciklama').textContent = YEREL
     ? 'Düğmeler işi doğrudan YouTube\'da yapar. Sabitleme API ile yapılamadığı için Studio\'da tek tık kalır.'
-    : 'Kopyala ve Studio\'da aç ile yap; "Yaptım" bu tarayıcıda işaretler. Sabit yorumu kanal hesabından yazınca iş 15 dakika içinde kendiliğinden düşer. Hiçbir yorum kendiliğinden gönderilmez.';
+    : 'Kopyala ve Studio\'da aç ile yap; "Yaptım" bu tarayıcıda işaretler.';
   const yapB = (k) => `<button class="btn" data-isaret="${k}">Yaptım</button>`;
   // Uzun gruplarda ilk 5 görünür, gerisi açılır bölmede
   const grup = (baslik, n, aciklama, ic) => {
@@ -668,7 +669,7 @@ const SUTUN = [
   ['baslik', 'Video', 't'], ['kanal', 'Kanal'], ['durum', 'Görünürlük'], ['yayin', 'Yayın'], ['izlenme', 'Görüntülenme', 'num'],
   ['son24s', 'Son 24 sa', 'num'], ['ilk48', 'İlk 48 sa', 'num'], ['kat', 'Ortalamaya göre', 'num'],
   ['secenYuzde', 'Seçen %', 'num'], ['izlenmeYuzde', 'İzlenme %', 'num'], ['ortSure', 'İzlenen süre', 'num'],
-  ['begeni', 'Beğeni', 'num'], ['abone', 'Abone', 'num'], ['yorum', 'Sabit yorum'],
+  ['begeni', 'Beğeni', 'num'], ['abone', 'Abone', 'num'],
 ];
 function tablo() {
   const t = document.getElementById('tablo');
